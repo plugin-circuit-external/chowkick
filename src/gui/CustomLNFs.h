@@ -45,6 +45,14 @@ public:
         return LookAndFeel_V2::getParentComponentForMenuOptions (options);
     }
 
+#if JUCE_WASM
+    PopupMenu::Options getOptionsForComboBoxPopupMenu (ComboBox& box, Label& label) override
+    {
+        // A page has no room below the bottom bar: with the selected item over the box, the menu would show one item or two
+        return chowdsp::ChowLNF::getOptionsForComboBoxPopupMenu (box, label).withItemThatMustBeVisible (0);
+    }
+#endif
+
     void drawPopupMenuBackground (Graphics& g, int width, int height) override
     {
         g.fillAll (findColour (PopupMenu::backgroundColourId));

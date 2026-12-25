@@ -1,0 +1,60 @@
+# ChowKick
+
+A WCLAP port of [ChowKick](https://github.com/Chowdhury-DSP/ChowKick) by Jatin Chowdhury (BSD 3-clause, release v1.2.0). It is
+not an official build.
+
+Build: `scripts/build-port.sh ../chowkick` in `circuit-forge`. It needs the submodules `modules/chowdsp_utils`,
+`modules/chowdsp_wdf`, `modules/foleys_gui_magic` and `modules/tuning-library`.
+
+## What works
+
+Tried by script in the kit's test page, in Chromium, WebKit and Firefox:
+
+- every knob, button and menu, and the keyboard: its keys play, and notes from the host are shown
+- the scope, which gets the module's output
+- presets: the arrows and the menu, saving, saving again, deleting, copying and pasting, loading from a file and saving
+  to one, also after reopening the editor
+- tuning with SCL and KBM files, which are part of the state
+- resizing, loading a state with the editor open, and all of it while the host has stopped the audio
+
+The editor was compared with a picture that the unchanged original drew natively. The one in the manual is of version 1.1.0.
+
+## Sound
+
+The sound was compared natively with the unchanged original: 161 renders, the parameters and the states are identical to the bit.
+
+The built module against the native original for x86-64, 158 renders of 1.9 s with the noise generator's seed fixed in both: 157
+are identical to the bit, one differs by -82 dB.
+
+## What doesn't
+
+- MTS-ESP is left out, as a sandbox can't reach the MTS-ESP library. The parameter "Use MTS" stays and does nothing, as in the
+  original without a master.
+- Presets are kept in a folder of the plugin's own. They are only kept between sessions if the host gives the plugin such a
+  folder (not tested). "Go to Preset Folder" and "Choose Preset Folder" are left out, "Save Current Preset To File" is new.
+- The original's installers bring a library of tunings. It is not in the bundle, as many of its files name no licence, and the
+  menu entry for a folder of tunings is left out. SCL and KBM files can be loaded one by one.
+- There is no switch for OpenGL, the original shows it only where OpenGL is available. The log file is not written.
+- "View Source Code", "View User Manual" and the link in the title open a new tab. A native host may ignore it.
+
+Not tested: the page in a native host, long sessions.
+
+## What was changed
+
+- `CHOWKICK_HEADLESS` leaves out the editor, the log and the settings: `module.wasm` plays and has no editor, `ui.wasm` holds a
+  second processor that is only edited and shown. For the module, `shim/headless` has a small stand-in for foleys_gui_magic.
+- `PresetManager` has a folder of its own in the web editor, as on iOS. Files with any case of the extension are found, broken
+  ones are left out, and a preset gets a legal file name while the menu shows its real one.
+- `WebPresetsComp.h` is the preset menu without dialogs that block.
+- A scale without a description keeps its file's name (`Trigger.cpp`). In the original it is ignored after the state is loaded
+  again. Here every tuning reaches the module as a state.
+- The menus of the bottom bar open above it, a page has no room below.
+- `CMakeLists.txt` changes a few lines of chowdsp_utils and foleys_gui_magic in copies, for JUCE 8 and WebAssembly. xsimd uses
+  its SSE4.1 code, with Emscripten's headers for it.
+
+## Licences in the source tree
+
+- The plugin is under the BSD 3-clause licence. Some of the chowdsp modules it uses are under GPL-3.0, and JUCE is under
+  AGPL-3.0, so the bundle as a whole is too.
+- The commit of foleys_gui_magic in use is free for non-commercial projects under the BSD 3-clause licence, with a paid licence
+  for others. Its owner put the project under the BSD 3-clause licence alone in July 2023.

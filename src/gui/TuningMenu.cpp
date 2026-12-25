@@ -181,12 +181,14 @@ void TuningMenu::refreshMenu()
 
     addMTSOptionToMenu (*rootMenu);
 
+#if ! JUCE_WASM // a web page can't keep a folder of the user's
     rootMenu->addSeparator();
     rootMenu->addItem ("Select user tuning directory", [this]
                        {
                            resetMenuText();
                            chooseUserTuningLibraryPath (fileChooser, [this]
                                                         { refreshMenu(); }); });
+#endif
 
     if (factoryTuningPath != File() && factoryTuningPath.isDirectory())
     {

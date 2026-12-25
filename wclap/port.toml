@@ -1,0 +1,131 @@
+title = "ChowKick"
+description = "Kick drum synthesizer based on old-school drum machine circuits"
+authors = ["Jatin Chowdhury"]
+license = "BSD-3-Clause"
+homepage = "https://chowdsp.com"
+
+[upstream]
+repository = "https://github.com/Chowdhury-DSP/ChowKick"
+commit = "4a11869c961f1580b6cf5e8be2eb3aebdb42b1d2"
+changes = "Built for WebAssembly, with the editor as a separate web module. Without MTS-ESP."
+
+# The commit in use names two licences: BSD 3-Clause for non-commercial projects, or a paid one. Its owner has since put the whole
+# project under BSD 3-Clause alone (ffAudio/foleys_gui_magic 4f83f1e093, 2023-07-27)
+[[component]]
+name = "foleys_gui_magic"
+license = "BSD-3-Clause"
+url = "https://github.com/ffAudio/foleys_gui_magic"
+paths = ["modules/foleys_gui_magic"]
+notice = ["wclap/licenses/foleys_gui_magic.txt"]
+
+# chowdsp_utils has a licence for each module, named in the module's header
+[[component]]
+name = "chowdsp_utils (filters, sources, data structures, plugin base, GUI)"
+license = "GPL-3.0-only"
+url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
+revision = "898d649f"
+copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_filters", "modules/chowdsp_utils/modules/dsp/chowdsp_sources", "modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures", "modules/chowdsp_utils/modules/plugin/chowdsp_plugin_base", "modules/chowdsp_utils/modules/plugin/chowdsp_plugin_utils", "modules/chowdsp_utils/modules/gui/chowdsp_gui", "modules/chowdsp_utils/modules/gui/chowdsp_foleys"]
+notice = ["wclap/licenses/GPL-3.0.txt"]
+
+[[component]]
+name = "chowdsp_utils (core, JSON, listeners, reflection, maths, SIMD, parameters, presets, version)"
+license = "BSD-3-Clause"
+url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
+revision = "898d649f"
+copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_core", "modules/chowdsp_utils/modules/common/chowdsp_json", "modules/chowdsp_utils/modules/common/chowdsp_listeners", "modules/chowdsp_utils/modules/common/chowdsp_reflection", "modules/chowdsp_utils/modules/dsp/chowdsp_math", "modules/chowdsp_utils/modules/dsp/chowdsp_simd", "modules/chowdsp_utils/modules/plugin/chowdsp_parameters", "modules/chowdsp_utils/modules/plugin/chowdsp_presets", "modules/chowdsp_utils/modules/plugin/chowdsp_version"]
+notice = ["kit:licenses/BSD-3-Clause.txt"]
+
+[[component]]
+name = "types_list"
+license = "MIT"
+url = "https://github.com/jatinchowdhury18/types_list"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_core/third_party/types_list"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_core/third_party/types_list/LICENSE"]
+
+[[component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_json/third_party/nlohmann"]
+notice = ["wclap/licenses/json-MIT.txt"]
+
+[[component]]
+name = "rocket"
+license = "LicenseRef-Public-Domain"
+url = "https://github.com/tripleslash/rocket"
+copyright = ["Michael Bleis"]
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_listeners/third_party/rocket.hpp"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_listeners/third_party/rocket.hpp"]
+
+[[component]]
+name = "magic_enum"
+license = "MIT"
+url = "https://github.com/Neargye/magic_enum"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/magic_enum"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/magic_enum/LICENSE"]
+
+[[component]]
+name = "nameof"
+license = "MIT"
+url = "https://github.com/Neargye/nameof"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/nameof"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/nameof/LICENSE"]
+
+[[component]]
+name = "Boost.PFR"
+license = "BSL-1.0"
+url = "https://github.com/boostorg/pfr"
+copyright = ["Copyright (c) 2016-2022 Antony Polukhin"]
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/pfr"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_reflection/third_party/pfr/LICENSE_1_0.txt"]
+
+[[component]]
+name = "moodycamel's queues"
+license = "BSD-2-Clause AND Zlib"
+url = "https://github.com/cameron314/readerwriterqueue"
+note = "with Jeff Preshing's semaphore, under the zlib licence"
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel/LICENSE.md", "modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel/atomicops.h:438-460"]
+
+[[component]]
+name = "GCE-Math"
+license = "Apache-2.0"
+url = "https://github.com/kthohr/gcem"
+copyright = ["Copyright 2016-2022 Keith O'Hara", "This product includes software developed by Keith O'Hara (http://www.kthohr.com)"]
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_math/third_party/gcem"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_math/third_party/gcem/LICENSE"]
+
+[[component]]
+name = "xsimd"
+license = "BSD-3-Clause"
+url = "https://github.com/xtensor-stack/xsimd"
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_simd/third_party/xsimd"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_simd/third_party/xsimd/LICENSE"]
+
+[[component]]
+name = "Omega functions"
+license = "MIT"
+url = "https://github.com/Chowdhury-DSP/chowdsp_wdf"
+note = "approximation of the Wright omega function, in chowdsp_wdf"
+paths = ["modules/chowdsp_wdf/include/chowdsp_wdf/math/omega.h"]
+notice = ["modules/chowdsp_wdf/include/chowdsp_wdf/math/omega.h"]
+
+[[component]]
+name = "Roboto Condensed"
+kind = "font"
+license = "Apache-2.0"
+url = "https://github.com/googlefonts/roboto"
+copyright = ["Copyright 2011 Google Inc. All Rights Reserved."]
+note = "in chowdsp_gui, beside its own icons"
+paths = ["modules/chowdsp_utils/modules/gui/chowdsp_gui/Assets/chowdsp_BinaryData.cpp"]
+notice = ["kit:licenses/Apache-2.0.txt"]
+
+[[component]]
+name = "Font Awesome Free: cog"
+license = "CC-BY-4.0"
+url = "https://fontawesome.com"
+note = "coloured white"
+paths = ["res/cog-solid.svg"]
+notice = ["wclap/licenses/font-awesome.txt"]

@@ -1,30 +1,43 @@
 #include "ChowKick.h"
+#include "presets/PresetManager.h"
+
+// CHOWKICK_HEADLESS: a processor without its editor, log and settings
+#if ! CHOWKICK_HEADLESS
 #include "gui/CustomLNFs.h"
 #include "gui/FilterViewer.h"
 #include "gui/ModulatableSlider.h"
 #include "gui/PulseViewer.h"
 #include "gui/SettingsButton.h"
 #include "gui/TuningMenu.h"
-#include "presets/PresetManager.h"
 
 #if JUCE_IOS
 #include "gui/TipJar.h"
+#elif JUCE_WASM
+#include "WebPresetsComp.h"
 #endif
+#endif // ! CHOWKICK_HEADLESS
 
+#if ! CHOWKICK_HEADLESS
 namespace
 {
 const String settingsFilePath = "ChowdhuryDSP/ChowKick/.plugin_settings.json";
 const String logFileSubDir = "ChowdhuryDSP/ChowKick/Logs";
 const String logFileNameRoot = "ChowKick_Log_";
 } // namespace
+#endif
 
-ChowKick::ChowKick() : logger (logFileSubDir, logFileNameRoot),
+ChowKick::ChowKick() :
+#if ! CHOWKICK_HEADLESS
+                       logger (logFileSubDir, logFileNameRoot),
+#endif
                        trigger (vts),
                        noise (vts),
                        resFilter (vts, trigger),
                        outFilter (vts)
 {
+#if ! CHOWKICK_HEADLESS
     pluginSettings->initialise (settingsFilePath);
+#endif
     presetManager = std::make_unique<PresetManager> (vts);
     scope = magicState.createAndAddObject<foleys::MagicOscilloscope> ("scope");
 }
@@ -101,6 +114,9 @@ void ChowKick::processSynth (AudioBuffer<float>& buffer, MidiBuffer& midi)
 
 AudioProcessorEditor* ChowKick::createEditor()
 {
+#if CHOWKICK_HEADLESS
+    return nullptr;
+#else
     if (openGLHelper == nullptr)
         openGLHelper = std::make_unique<chowdsp::OpenGLHelper>();
 
@@ -109,7 +125,11 @@ AudioProcessorEditor* ChowKick::createEditor()
     auto builder = chowdsp::createGUIBuilder (magicState);
     builder->registerFactory ("PulseViewer", &PulseViewerItem::factory);
     builder->registerFactory ("FilterViewer", &FilterViewerItem::factory);
+#if JUCE_WASM
+    builder->registerFactory ("PresetComp", &chowdsp::PresetsItem<ChowKick, WebPresetsComp>::factory);
+#else
     builder->registerFactory ("PresetComp", &chowdsp::PresetsItem<ChowKick>::factory);
+#endif
     builder->registerFactory ("TuningMenu", &TuningMenuItem::factory);
     builder->registerFactory ("SettingsButton", &SettingsButtonItem::factory);
     builder->registerFactory ("ModSlider", &ModSliderItem::factory);
@@ -134,6 +154,7 @@ AudioProcessorEditor* ChowKick::createEditor()
     editor->getGUIBuilder().updateComponents();
 
     return editor;
+#endif
 }
 
 //==============================================================================

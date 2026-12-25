@@ -169,7 +169,8 @@ void Trigger::setTuningFromScaleAndMappingData()
         {
             auto parseScale = Tunings::parseSCLData (scaleData);
             scale = parseScale;
-            scaleName = scale.description;
+            if (! scale.description.empty()) // without a name, the scale would be ignored from now on
+                scaleName = scale.description;
         }
     }
     catch (Tunings::TuningError& e)
