@@ -78,8 +78,6 @@ public:
 
     void resized() override;
 
-    int getControlParameterIndex (juce::Component&) override;
-
 private:
 
     /**

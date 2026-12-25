@@ -44,7 +44,6 @@ GuiItem::GuiItem (MagicGUIBuilder& builder, juce::ValueTree node)
     setInterceptsMouseClicks (false, true);
 
     visibility.addListener (this);
-    enabled.addListener (this);
     configNode.addListener (this);
     magicBuilder.getStylesheet().addListener (this);
 }
@@ -133,7 +132,6 @@ void GuiItem::configureComponent()
         return;
 
     component->setComponentID (configNode.getProperty (IDs::id, juce::String()).toString());
-    component->setName (magicBuilder.getStyleProperty (IDs::name, configNode).toString());
 
     if (auto* tooltipClient = dynamic_cast<juce::SettableTooltipClient*>(component))
     {
@@ -141,6 +139,10 @@ void GuiItem::configureComponent()
         if (tooltip.isNotEmpty())
             tooltipClient->setTooltip (tooltip);
     }
+
+    // Shown as a menu's label and with the tooltip
+    if (const auto label = getProperty (IDs::name); ! label.isVoid())
+        component->setName (label.toString());
 
     const auto accessibility = magicBuilder.getStyleProperty (IDs::accessibility, configNode);
     if (! accessibility.isVoid())
@@ -153,10 +155,6 @@ void GuiItem::configureComponent()
     auto  visibilityNode = magicBuilder.getStyleProperty (IDs::visibility, configNode);
     if (! visibilityNode.isVoid())
         visibility.referTo (magicBuilder.getMagicState().getPropertyAsValue (visibilityNode.toString()));
-
-    auto  enabledNode = magicBuilder.getStyleProperty (IDs::enabled, configNode);
-    if (! enabledNode.isVoid())
-        enabled.referTo (magicBuilder.getMagicState().getPropertyAsValue (enabledNode.toString()));
 }
 
 void GuiItem::configureFlexBoxItem (const juce::ValueTree& node)
@@ -298,9 +296,6 @@ void GuiItem::valueChanged (juce::Value& source)
 {
     if (source == visibility)
         setVisible (visibility.getValue());
-
-    if (source == enabled)
-        setEnabled (enabled.getValue());
 }
 
 void GuiItem::valueTreePropertyChanged (juce::ValueTree& treeThatChanged, const juce::Identifier&)

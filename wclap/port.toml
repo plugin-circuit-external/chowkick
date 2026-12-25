@@ -15,8 +15,8 @@ name = "foleys_gui_magic"
 license = "BSD-3-Clause"
 url = "https://github.com/ffAudio/foleys_gui_magic"
 revision = "7703def6"
-copyright = ["Copyright (c) 2019-2023, Foleys Finest Audio - Daniel Walz", "Changes by Jatin Chowdhury and Kai Mikkelsen, 2020-2022"]
-note = "with the changes of Chowdhury-DSP's fork"
+copyright = ["Copyright (c) 2019-2023, Foleys Finest Audio - Daniel Walz"]
+note = "changed for this port"
 paths = ["wclap/foleys_gui_magic"]
 notice = ["wclap/foleys_gui_magic/LICENSE.md", "wclap/foleys_gui_magic/CHANGES.md"]
 

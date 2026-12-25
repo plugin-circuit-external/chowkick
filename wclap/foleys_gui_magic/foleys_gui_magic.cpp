@@ -67,7 +67,6 @@
 #include "Visualisers/foleys_MagicAnalyser.cpp"
 #include "Visualisers/foleys_MagicOscilloscope.cpp"
 
-#include "Widgets/foleys_AutoOrientationSlider.cpp"
 #include "Widgets/foleys_MagicLevelMeter.cpp"
 #include "Widgets/foleys_MagicPlotComponent.cpp"
 #include "Widgets/foleys_XYDragComponent.cpp"

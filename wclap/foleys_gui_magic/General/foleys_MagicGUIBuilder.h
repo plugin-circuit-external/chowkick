@@ -212,11 +212,6 @@ public:
 
     juce::UndoManager& getUndoManager();
 
-    /**
-     Use this method to have the GUI builder ignore certain component IDs
-     */
-    void setIdsToIgnore (std::initializer_list<juce::Identifier> newIdsToIgnore) { idsToIgnore = std::move (newIdsToIgnore); }
-
 #if FOLEYS_SHOW_GUI_EDITOR_PALLETTE
     void attachToolboxToWindow (juce::Component& window);
 
@@ -252,8 +247,6 @@ private:
     std::unique_ptr<juce::Component> overlayDialog;
 
     std::map<juce::Identifier, std::unique_ptr<GuiItem>(*)(MagicGUIBuilder& builder, const juce::ValueTree&)> factories;
-
-    juce::Array<juce::Identifier> idsToIgnore;
 
 #if FOLEYS_SHOW_GUI_EDITOR_PALLETTE
     bool editMode = false;

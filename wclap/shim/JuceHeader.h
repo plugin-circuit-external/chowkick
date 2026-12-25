@@ -13,6 +13,12 @@
 #include <chowdsp_plugin_base/chowdsp_plugin_base.h>
 
 #if ! CHOWKICK_HEADLESS
+// ModSliderItem asks for this property, ffAudio's module has no name for it. ChowKick's gui.xml doesn't set it
+namespace foleys::IDs
+{
+inline const juce::Identifier defaultHeight ("default-height");
+}
+
 #include <chowdsp_plugin_utils/chowdsp_plugin_utils.h>
 #include <chowdsp_foleys/chowdsp_foleys.h>
 #endif

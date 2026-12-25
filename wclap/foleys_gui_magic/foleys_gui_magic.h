@@ -95,11 +95,7 @@
 #include <juce_cryptography/juce_cryptography.h>
 #endif
 
-#if CHOWDSP_USE_CUSTOM_JUCE_DSP
-#include <chowdsp_juce_dsp/chowdsp_juce_dsp.h>
-#else
 #include <juce_dsp/juce_dsp.h>
-#endif
 
 #if JUCE_MODULE_AVAILABLE_juce_opengl && FOLEYS_ENABLE_OPEN_GL_CONTEXT
 #include <juce_opengl/juce_opengl.h>

@@ -42,8 +42,7 @@ Container::Container (MagicGUIBuilder& builder, juce::ValueTree node)
     addAndMakeVisible (viewport);
     viewport.setViewedComponent (&containerBox, false);
     currentTab.addListener (this);
-    containerBox.setInterceptsMouseClicks (false, true);
-    setFocusContainerType (FocusContainerType::keyboardFocusContainer);
+    containerBox.setInterceptsMouseClicks (false, true); // as the container itself
 }
 
 Container::~Container()
@@ -58,10 +57,10 @@ void Container::update()
     auto focusType = magicBuilder.getStyleProperty (IDs::focusContainerType, configNode).toString();
     if (focusType == IDs::focusContainer)
         setFocusContainerType (FocusContainerType::focusContainer);
-    else if (focusType == IDs::focusNone)
-        setFocusContainerType (FocusContainerType::none);
-    else
+    else if (focusType == IDs::focusKeyContainer)
         setFocusContainerType (FocusContainerType::keyboardFocusContainer);
+    else
+        setFocusContainerType (FocusContainerType::none);
 
     for (auto& child : *this)
         child->updateInternal();
@@ -77,7 +76,7 @@ void Container::update()
         setLayoutMode (LayoutType::FlexBox);
 
     auto tabHeightProperty = magicBuilder.getStyleProperty (IDs::tabHeight, configNode).toString();
-    tabbarHeight = tabHeightProperty.isNotEmpty() ? tabHeightProperty.getIntValue() : 40;
+    tabbarHeight = tabHeightProperty.isNotEmpty() ? tabHeightProperty.getIntValue() : 30;
 
     const auto tabProperty = magicBuilder.getStyleProperty (IDs::selectedTab, configNode).toString();
     if (tabProperty.isNotEmpty())
@@ -115,20 +114,13 @@ void Container::addChildItem (std::unique_ptr<GuiItem> child)
 void Container::createSubComponents()
 {
     children.clear();
-    accessibilityGroups.clear();
-    accessibilityGroupNames.clear();
 
     for (auto childNode : configNode)
     {
         auto childItem = magicBuilder.createGuiItem (childNode);
         if (childItem)
         {
-            const auto group = magicBuilder.getStyleProperty (IDs::group, childNode).toString();
-            if (group.isEmpty())
-                containerBox.addAndMakeVisible (childItem.get());
-            else
-                addComponentToAccessibilityGroup (group, childItem.get());
-
+            containerBox.addAndMakeVisible (childItem.get());
             childItem->createSubComponents();
 
             children.push_back (std::move (childItem));
@@ -137,94 +129,6 @@ void Container::createSubComponents()
 
     updateLayout();
     updateContinuousRedraw();
-}
-
-void Container::addComponentToAccessibilityGroup (const juce::String& groupName, juce::Component* comp)
-{
-    {
-        int index = 0;
-        for (const auto& name : accessibilityGroupNames)
-        {
-            if (name == groupName)
-            {
-                accessibilityGroups[index]->addAndMakeVisible (comp);
-                return;
-            }
-
-            index++;
-        }
-    }
-
-    struct AccessibilityTabGroup : juce::Component
-    {
-        AccessibilityTabGroup (Container& cont, int containerIndex) : container (cont),
-                                                                      index (containerIndex)
-        {
-            setWantsKeyboardFocus (true);
-            setFocusContainerType (FocusContainerType::focusContainer);
-            setAccessible (true);
-
-            setComponentID ("accessibility_group");
-        }
-
-        std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override
-        {
-            if (container.layout == LayoutType::Tabbed)
-            {
-                return std::make_unique<juce::AccessibilityHandler> (
-                    *this,
-                    juce::AccessibilityRole::group,
-                    juce::AccessibilityActions()
-                        .addAction (juce::AccessibilityActionType::press, [this] { selectThisTab (false); }));
-            }
-
-            return std::make_unique<juce::AccessibilityHandler> (*this, juce::AccessibilityRole::group);
-        }
-
-        bool keyPressed (const juce::KeyPress& key) override
-        {
-            if (key == juce::KeyPress::returnKey)
-            {
-                if (container.layout == LayoutType::Tabbed && container.tabbedButtons->getCurrentTabIndex() != index)
-                {
-                    selectThisTab (false);
-                }
-                else
-                {
-                    if (auto* currentlyFocusedGroup = dynamic_cast<AccessibilityTabGroup*> (getCurrentlyFocusedComponent()))
-                        currentlyFocusedGroup->getChildren().getFirst()->grabKeyboardFocus();
-                }
-
-                return true;
-            }
-
-            return false;
-        }
-
-        void selectThisTab (bool announce)
-        {
-            container.tabbedButtons->setCurrentTabIndex (index);
-
-            if (announce)
-            {
-                const auto announcement = "Selected: " + getTitle().upToFirstOccurrenceOf ("(", false, false);
-                static constexpr auto priority = juce::AccessibilityHandler::AnnouncementPriority::medium;
-                juce::AccessibilityHandler::postAnnouncement (announcement, priority);
-            }
-        }
-
-        Container& container;
-        const int index;
-    };
-
-    accessibilityGroupNames.push_back (groupName);
-    auto* newGroup = accessibilityGroups.add (std::make_unique<AccessibilityTabGroup> (*this,
-                                                                                       (int) accessibilityGroups.size()));
-
-    newGroup->setTitle (groupName);
-    newGroup->addAndMakeVisible (comp);
-    newGroup->setInterceptsMouseClicks (false, true);
-    containerBox.addAndMakeVisible (newGroup);
 }
 
 GuiItem* Container::findGuiItemWithId (const juce::String& name)
@@ -337,9 +241,6 @@ void Container::updateLayout()
             child->setBounds (child->resolvePosition (clientBounds));
     }
 
-    for (auto* group : accessibilityGroups)
-        group->setBounds (containerBox.getLocalBounds());
-
     for (auto& child : children)
         child->updateLayout();
 }
@@ -374,11 +275,6 @@ void Container::updateTabbedButtons()
     {
         tabbedButtons->addTab (child->getTabCaption ("Tab " + juce::String (tabbedButtons->getNumTabs())),
                                child->getTabColour(), -1);
-
-        auto* newButton = tabbedButtons->getTabButton (tabbedButtons->getNumTabs() - 1);
-        newButton->setAccessible (false);
-        newButton->setWantsKeyboardFocus (true);
-        newButton->setDescription ("Tab: " + newButton->getName());
     }
 
     tabbedButtons->addChangeListener (this);
@@ -447,10 +343,12 @@ void Container::configureFlexBox (const juce::ValueTree& node)
 
 void Container::timerCallback()
 {
-    // Only the plots, not all of the container
+    auto needsRepaint = false;
     for (auto p : plotComponents)
-        if (p != nullptr && p->needsUpdate())
-            p->repaint();
+        if (p) needsRepaint |= p->needsUpdate();
+
+    if (needsRepaint)
+        containerBox.repaint();
 }
 
 void Container::changeListenerCallback (juce::ChangeBroadcaster*)
@@ -461,54 +359,15 @@ void Container::changeListenerCallback (juce::ChangeBroadcaster*)
 
 void Container::valueChanged (juce::Value& source)
 {
-    // Not again if the tab bar has changed it
-    const auto index = static_cast<int> (currentTab.getValue());
-    if (source == currentTab && juce::isPositiveAndBelow (index, (int) children.size()) && ! children[(size_t) index]->isVisible())
-        updateSelectedTab();
+    if (source == currentTab)
+      updateSelectedTab();
 }
 
 void Container::updateSelectedTab()
 {
-    const auto selectedTab = static_cast<int> (currentTab.getValue());
-
-    {
-        juce::ScopedValueSetter<bool> svs { skipSettingTabAsDefaultComponent, true };
-
-        int index = 0;
-        for (auto& child : children)
-        {
-            const auto isSelected = (selectedTab == index);
-            if (tabbedButtons != nullptr)
-            {
-                if (auto* tabButton = tabbedButtons->getTabButton (index))
-                    tabButton->setDescription ("Tab: " + tabButton->getName() + (isSelected ? " (Selected)" : ""));
-            }
-
-            child->setVisible (isSelected);
-
-            if (isSelected && isShowing())
-            {
-                if (auto* childContainer = dynamic_cast<Container*> (child.get()))
-                    childContainer->shouldFocusFirstComponent = shouldFocusFirstComponent;
-
-                child->grabKeyboardFocus();
-                shouldFocusFirstComponent = true; // reset this to the default setting every time
-            }
-
-            index++;
-        }
-    }
-
-    {
-        int index = 0;
-        for (auto* group : accessibilityGroups)
-        {
-            const auto isSelected = (selectedTab == index);
-            const auto groupTitle = accessibilityGroupNames[(size_t) index] + (isSelected ? " (Selected)" : " (Not Selected)");
-            group->setTitle (groupTitle);
-            index++;
-        }
-    }
+    int index = 0;
+    for (auto& child : children)
+        child->setVisible (currentTab == index++);
 }
 
 std::vector<std::unique_ptr<GuiItem>>::iterator Container::begin()
@@ -519,219 +378,6 @@ std::vector<std::unique_ptr<GuiItem>>::iterator Container::begin()
 std::vector<std::unique_ptr<GuiItem>>::iterator Container::end()
 {
     return children.end();
-}
-
-std::unique_ptr<juce::AccessibilityHandler> Container::createAccessibilityHandler()
-{
-    return std::make_unique<juce::AccessibilityHandler> (*this, juce::AccessibilityRole::group);
-}
-
-std::unique_ptr<juce::ComponentTraverser> Container::createKeyboardFocusTraverser()
-{
-    struct ContainerKeyboardFocusTraverser : juce::KeyboardFocusTraverser
-    {
-        ContainerKeyboardFocusTraverser (Container& cont) : container (cont) {}
-
-        Component* traverseSkippingSliderSubComponents (Component* current, bool forwards, std::function<Component* (Component*)>&& traverseFunc)
-        {
-            if (auto* next = traverseFunc (current))
-            {
-                if (dynamic_cast<juce::Slider*> (next->getParentComponent()) != nullptr)
-                    return traverseSkippingSliderSubComponents (next, forwards, std::move (traverseFunc));
-
-                if (next->getComponentID() == "accessibility_group")
-                    return traverseSkippingSliderSubComponents (next, forwards, std::move (traverseFunc));
-
-                return next;
-            }
-
-            auto* parent = current->getParentComponent();
-            while (parent != nullptr)
-            {
-                if (parent == &container)
-                {
-                    parent = container.getParentComponent();
-                    foleys::Container* currentGroup = &container;
-                    while (parent != nullptr)
-                    {
-                        if (auto* magicEditor = dynamic_cast<MagicPluginEditor*> (parent))
-                        {
-                            Container* rootContainer = nullptr;
-                            for (auto* comp : magicEditor->getChildren())
-                            {
-                                rootContainer = dynamic_cast<Container*> (comp);
-                                if (rootContainer != nullptr)
-                                    break;
-                            }
-
-                            jassert (rootContainer != nullptr); // editor has no root node?!?!?!
-
-                            // we're at the top-most level now...
-                            auto& nextComp = forwards ? rootContainer->children.front() : rootContainer->children.back();
-                            if (auto* nextContainer = dynamic_cast<Container*> (nextComp.get()))
-                                nextContainer->shouldFocusFirstComponent = forwards;
-
-                            return nextComp.get();
-                        }
-
-                        if (auto* parentContainer = dynamic_cast<Container*> (parent))
-                        {
-                            if (parentContainer->layout == LayoutType::Tabbed)
-                            {
-                                currentGroup = parentContainer;
-                                const auto newTabIndex = parentContainer->tabbedButtons->getCurrentTabIndex() + (forwards ? 1 : -1);
-                                if (juce::isPositiveAndBelow (newTabIndex, parentContainer->tabbedButtons->getNumTabs()))
-                                {
-                                    parentContainer->shouldFocusFirstComponent = forwards;
-                                    parentContainer->tabbedButtons->setCurrentTabIndex (newTabIndex);
-                                    return nullptr;
-                                }
-                            }
-                            else
-                            {
-                                auto& currentLevelChildren = parentContainer->children;
-                                if ((currentGroup == currentLevelChildren.back().get() && forwards) || (currentGroup == currentLevelChildren.front().get() && ! forwards))
-                                {
-                                    // end of this group! we need to go up a level...
-                                    currentGroup = parentContainer;
-                                }
-                                else
-                                {
-                                    auto&& currentGroupIter = std::find_if (currentLevelChildren.begin(), currentLevelChildren.end(), [currentGroup] (auto& child)
-                                                                                 { return child.get() == currentGroup; });
-                                    jassert (currentGroupIter != currentLevelChildren.end()); // why is the current group not a child of the current parent??
-
-                                    while (*currentGroupIter != nullptr)
-                                    {
-                                        auto* newGroup = forwards ? (++currentGroupIter)->get() : (--currentGroupIter)->get();
-                                        if (auto* newGroupContainer = dynamic_cast<foleys::Container*> (newGroup))
-                                        {
-                                            newGroupContainer->shouldFocusFirstComponent = forwards;
-                                            return newGroupContainer;
-                                        }
-
-                                        if (! forwards && currentGroupIter == currentLevelChildren.begin())
-                                            break;
-
-                                        if (forwards && *currentGroupIter == currentLevelChildren.back())
-                                            break;
-                                    }
-
-                                    // There's no more containers n this group! we need to go up a level...
-                                    currentGroup = parentContainer;
-                                }
-                            }
-                        }
-
-                        parent = parent->getParentComponent();
-                    }
-
-                    break;
-                }
-
-                parent = parent->getParentComponent();
-            }
-
-            return nullptr;
-        }
-
-        Component* getNextComponent (Component* current) override
-        {
-            return traverseSkippingSliderSubComponents (current, true, [this] (Component* cur)  { return juce::KeyboardFocusTraverser::getNextComponent (cur); });
-        }
-
-        Component* getPreviousComponent (Component* current) override
-        {
-            return traverseSkippingSliderSubComponents (current, false, [this] (Component* cur)  { return juce::KeyboardFocusTraverser::getPreviousComponent (cur); });
-        }
-
-        std::vector<Component*> getAllComponents (Component* parentComponent) override
-        {
-            auto components = juce::KeyboardFocusTraverser::getAllComponents (parentComponent);
-            for (auto compIter = components.begin(); compIter != components.end(); )
-            {
-                if (dynamic_cast<juce::Slider*> ((*compIter)->getParentComponent()) != nullptr)
-                {
-                    compIter = components.erase (compIter);
-                }
-                else if ((*compIter)->getComponentID() == "accessibility_group")
-                {
-                    compIter = components.erase (compIter);
-                }
-                else
-                {
-                    ++compIter;
-                }
-            }
-
-            return components;
-        }
-
-        Component* getDefaultComponent (Component* parentComponent) override
-        {
-            Component* returnComp = nullptr;
-
-            const auto& defaultComponents = getAllComponents (parentComponent);
-            auto isKeyboardFocusable = [] (const Component* comp, const Component* cont)
-            {
-                return comp->getWantsKeyboardFocus() && cont->isParentOf (comp);
-            };
-
-            if (container.shouldFocusFirstComponent)
-            {
-                for (auto* comp : defaultComponents)
-                {
-                    if (isKeyboardFocusable (comp, parentComponent))
-                    {
-                        returnComp = comp;
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                for (auto it = defaultComponents.rbegin(); it != defaultComponents.rend(); ++it)
-                {
-                    auto* comp = *it;
-                    if (isKeyboardFocusable (comp, parentComponent))
-                    {
-                        returnComp = comp;
-                        break;
-                    }
-                }
-            }
-
-            const auto& components = container.children;
-            if (returnComp == nullptr && ! components.empty())
-            {
-                returnComp = container.shouldFocusFirstComponent ? components.front().get() : components.back().get();
-
-                if (auto* returnCompContainer = dynamic_cast<foleys::Container*> (returnComp))
-                {
-                    returnCompContainer->shouldFocusFirstComponent = container.shouldFocusFirstComponent;
-                    if (! returnCompContainer->skipSettingTabAsDefaultComponent)
-                    {
-                        if (container.layout == LayoutType::Tabbed)
-                        {
-                            container.tabbedButtons->setCurrentTabIndex (container.shouldFocusFirstComponent ? 0 : container.tabbedButtons->getNumTabs() - 1);
-                            return returnComp;
-                        }
-                    }
-                }
-            }
-
-            container.shouldFocusFirstComponent = true; // reset this to the default setting every time
-
-            if (returnComp == parentComponent)
-                returnComp = nullptr; // no infinite recursion!
-
-            return returnComp;
-        }
-
-        Container& container;
-    };
-
-    return std::make_unique<ContainerKeyboardFocusTraverser> (*this);
 }
 
 #if FOLEYS_SHOW_GUI_EDITOR_PALLETTE

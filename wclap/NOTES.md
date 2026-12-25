@@ -35,6 +35,8 @@ are identical to the bit, one differs by -82 dB.
   folder (not tested). "Go to Preset Folder" and "Choose Preset Folder" are left out, "Save Current Preset To File" is new.
 - The original's installers bring a library of tunings. It is not in the bundle, as many of its files name no licence, and the
   menu entry for a folder of tunings is left out. SCL and KBM files can be loaded one by one.
+- The Tab key goes through the editor in another order than in the original, and a click on "Velocity" with Shift or another
+  modifier key switches it, where the original ignores the click. Both came from the original's own version of foleys_gui_magic.
 - There is no switch for OpenGL, the original shows it only where OpenGL is available. The log file is not written.
 - "View Source Code", "View User Manual" and the link in the title open a new tab. A native host may ignore it.
 
@@ -59,5 +61,4 @@ Not tested: the page in a native host, long sessions.
 - The plugin is under the BSD 3-clause licence. Some of the chowdsp modules it uses are under GPL-3.0, and JUCE is under
   AGPL-3.0, so the bundle as a whole is too.
 - The submodule `modules/foleys_gui_magic` is free for non-commercial projects only and isn't used. The build has ffAudio's
-  version of July 2023, which is under the BSD 3-clause licence, with the changes that Jatin Chowdhury and Kai Mikkelsen made
-  in the fork ChowKick uses. The fork has no licence text of its own for them.
+  version of July 2023, which is under the BSD 3-clause licence, and nothing of the fork that ChowKick uses.
