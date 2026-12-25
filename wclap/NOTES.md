@@ -15,7 +15,8 @@ Tried by script in the kit's test page, in Chromium, WebKit and Firefox:
 - presets: the arrows and the menu, saving, saving again, deleting, copying and pasting, loading from a file and saving
   to one, also after reopening the editor
 - tuning with SCL and KBM files, which are part of the state
-- resizing, loading a state with the editor open, and all of it while the host has stopped the audio
+- resizing, and loading a state with the editor open
+- menus, presets, tuning, states and the size while the host has stopped the audio or never started it
 
 The editor was compared with a picture that the unchanged original drew natively. The one in the manual is of version 1.1.0.
 
@@ -28,6 +29,7 @@ are identical to the bit, one differs by -82 dB.
 
 ## What doesn't
 
+- An editor that is opened while the host runs no audio lists the user's presets, and shows held notes, only once audio runs.
 - MTS-ESP is left out, as a sandbox can't reach the MTS-ESP library. The parameter "Use MTS" stays and does nothing, as in the
   original without a master.
 - Presets are kept in a folder of the plugin's own. They are only kept between sessions if the host gives the plugin such a
