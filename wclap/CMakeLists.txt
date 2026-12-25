@@ -13,7 +13,8 @@ set(CIRCUIT_FORGE "${CMAKE_CURRENT_LIST_DIR}/../../circuit-forge" CACHE PATH "ci
 set(CIRCUIT_FORGE_JUCE_DEFINITIONS
     JucePlugin_Name="ChowKick" JucePlugin_Desc="ChowKick" JucePlugin_Manufacturer="chowdsp"
     JucePlugin_VersionString="${PROJECT_VERSION}" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1
-    JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0)
+    JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0
+    JUCE_WEBCLAP_EXACT_SMOOTHING=1) # as in the original's JUCE: a very small change of a parameter starts the ramp again, too
 include("${CIRCUIT_FORGE}/cmake/circuit-forge-juce.cmake")
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")

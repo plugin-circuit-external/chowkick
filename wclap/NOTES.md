@@ -27,6 +27,11 @@ The sound was compared natively with the unchanged original: 161 renders, the pa
 The built module against the native original for x86-64, 158 renders of 1.9 s with the noise generator's seed fixed in both: 157
 are identical to the bit, one differs by -82 dB.
 
+With parameters that move while it plays, 273 renders: at most -127 dB for knobs that move slowly, in a sine or in steps, against
+the original with the same maths functions as the module. Against the original with macOS's, a few renders differ more, up to -5 dB: a
+last digit decides there whether a ramp starts again. Changes of only the last digit of a parameter's value are left out by the
+kit, the original would start a ramp for them.
+
 ## What doesn't
 
 - MTS-ESP is left out, as a sandbox can't reach the MTS-ESP library. The parameter "Use MTS" stays and does nothing, as in the
