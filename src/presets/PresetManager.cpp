@@ -140,7 +140,7 @@ bool PresetManager::canLoad (const chowdsp::Preset& preset) const
     return preset.isValid() && preset.getState()->hasTagName (vts.state.getType().toString());
 }
 
-File PresetManager::getFileFor (const String& name, const String& vendor) const
+File PresetManager::getFileFor (const String& name, const String& vendor, bool mayReplace) const
 {
     // The menu shows the name in the file, the file's own only has to be legal
     auto fileName = File::createLegalFileName (name).trimCharactersAtStart ("~. ").trimEnd();
@@ -156,15 +156,18 @@ File PresetManager::getFileFor (const String& name, const String& vendor) const
         if (! file.exists())
             return file;
 
+        if (! mayReplace)
+            continue;
+
         const chowdsp::Preset other { file };
         if (other.getName() == name && other.getVendor() == vendor)
             return file;
     }
 }
 
-void PresetManager::storeAndLoad (std::unique_ptr<chowdsp::Preset> preset)
+void PresetManager::storeAndLoad (std::unique_ptr<chowdsp::Preset> preset, bool mayReplace)
 {
-    preset->toFile (getFileFor (preset->getName(), preset->getVendor()));
+    preset->toFile (getFileFor (preset->getName(), preset->getVendor(), mayReplace));
 
     const auto previous = std::exchange (keepAlivePreset, std::move (preset)); // may be the current one until the next line
     loadPreset (*keepAlivePreset);
@@ -174,11 +177,40 @@ void PresetManager::storeAndLoad (std::unique_ptr<chowdsp::Preset> preset)
 void PresetManager::saveUserPresetAs (const String& name)
 {
     const auto state = savePresetState();
-    storeAndLoad (std::make_unique<chowdsp::Preset> (name.trim().isEmpty() ? String ("Untitled") : name.trim(), getUserPresetName(), *state));
+    storeAndLoad (std::make_unique<chowdsp::Preset> (name.trim().isEmpty() ? String ("Untitled") : name.trim(), getUserPresetName(), *state), true);
 }
 
 void PresetManager::importPreset (const chowdsp::Preset& preset)
 {
-    storeAndLoad (std::make_unique<chowdsp::Preset> (preset.toXml().get()));
+    loadUserPresetsFromFolder (getUserPresetPath());
+
+    // "Kick", "Kick 2", "Kick 3", but "TR 808", "TR 808 2"
+    auto baseName = preset.getName();
+    int number = 1;
+    if (const auto ending = baseName.fromLastOccurrenceOf (" ", false, false); ending.length() < 3 && ending == String (ending.getIntValue()) && ending.getIntValue() > 1)
+    {
+        number = ending.getIntValue();
+        baseName = baseName.upToLastOccurrenceOf (" ", false, false);
+    }
+
+    auto name = preset.getName();
+    for (;; name = baseName + " " + String (++number))
+    {
+        const auto existing = std::find_if (presetMap.begin(), presetMap.end(), [&] (const auto& entry)
+                                            { return entry.second.getName() == name && entry.second.getVendor() == preset.getVendor(); });
+        if (existing == presetMap.end())
+            break;
+
+        const auto& other = existing->second;
+        if (other.getCategory() == preset.getCategory() && other.getState()->isEquivalentTo (preset.getState(), true) && other.extraInfo.isEquivalentTo (&preset.extraInfo, true))
+        {
+            loadPreset (other);
+            return;
+        }
+    }
+
+    const auto xml = preset.toXml();
+    xml->setAttribute (chowdsp::Preset::nameTag, name);
+    storeAndLoad (std::make_unique<chowdsp::Preset> (xml.get()), false);
 }
 #endif // JUCE_WASM

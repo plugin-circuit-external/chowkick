@@ -33,6 +33,8 @@ are identical to the bit, one differs by -82 dB.
   original without a master.
 - Presets are kept in a folder of the plugin's own. They are only kept between sessions if the host gives the plugin such a
   folder (not tested). "Go to Preset Folder" and "Choose Preset Folder" are left out, "Save Current Preset To File" is new.
+- "Load Preset From File" also stores the preset in that folder, where the original only loads it. It replaces none: if there is
+  another preset of that name, it becomes "MyPreset 2".
 - The original's installers bring a library of tunings. It is not in the bundle, as many of its files name no licence, and the
   menu entry for a folder of tunings is left out. SCL and KBM files can be loaded one by one.
 - The Tab key goes through the editor in another order than in the original, and a click on "Velocity" with Shift or another
