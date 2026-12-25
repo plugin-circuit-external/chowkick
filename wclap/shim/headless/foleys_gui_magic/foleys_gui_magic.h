@@ -62,7 +62,7 @@ private:
     std::atomic<double> sampleRate { 0.0 };
 };
 
-class MagicProcessorState
+class MagicProcessorState final
 {
 public:
     MagicProcessorState (juce::AudioProcessor&, juce::AudioProcessorValueTreeState& stateToUse) : state (stateToUse) {}
@@ -77,7 +77,7 @@ public:
 
     void processMidiBuffer (juce::MidiBuffer& buffer, int numSamples, bool injectIndirectEvents = true)
     {
-        keyboardState.processNextMidiBuffer (buffer, 0, numSamples, injectIndirectEvents);
+        getKeyboardState().processNextMidiBuffer (buffer, 0, numSamples, injectIndirectEvents);
     }
 
     juce::MidiKeyboardState& getKeyboardState() { return keyboardState; }

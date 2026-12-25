@@ -31,7 +31,9 @@
  ==============================================================================
 */
 
+#if JUCE_MODULE_AVAILABLE_juce_cryptography
 #include <juce_cryptography/juce_cryptography.h>
+#endif
 
 #include "foleys_ApplicationSettings.h"
 #include "../Helpers/foleys_ScopedInterProcessLock.h"
@@ -59,8 +61,10 @@ void ApplicationSettings::setFileName (juce::File file)
     startTimerHz (1);
 }
 
+// Without juce_cryptography the settings are only shared, not in a file
 void ApplicationSettings::load()
 {
+#if JUCE_MODULE_AVAILABLE_juce_cryptography
     ScopedInterProcessLock lock (settingsFile.getFileName() + ".lock", 500,
     [this]
     {
@@ -82,10 +86,12 @@ void ApplicationSettings::load()
         checksum = newChecksum;
         sendChangeMessage();
     });
+#endif
 }
 
 void ApplicationSettings::save()
 {
+#if JUCE_MODULE_AVAILABLE_juce_cryptography
     ScopedInterProcessLock lock (settingsFile.getFileName() + ".lock", 1000,
     [this] {
         auto parent = settingsFile.getParentDirectory();
@@ -101,6 +107,7 @@ void ApplicationSettings::save()
 
         checksum = juce::MD5 (settingsFile).toHexString();
     });
+#endif
 }
 
 void ApplicationSettings::timerCallback()

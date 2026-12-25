@@ -72,7 +72,7 @@ public:
 
 private:
 
-    juce::Colour backgroundColour { juce::Colours::darkgrey };
+    juce::Colour backgroundColour { juce::Colours::transparentBlack };
     juce::Colour borderColour     { juce::Colours::silver };
 
     Box<float> margin  { 5.0f };
@@ -83,6 +83,7 @@ private:
     juce::String        caption;
     juce::Justification justification = juce::Justification::centredTop;
     float               captionSize   = 20.0f;
+    int                 defaultHeight = 0;
     juce::Colour        captionColour = juce::Colours::silver;
 
     juce::String        tabCaption;

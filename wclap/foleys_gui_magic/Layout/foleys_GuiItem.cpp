@@ -44,6 +44,7 @@ GuiItem::GuiItem (MagicGUIBuilder& builder, juce::ValueTree node)
     setInterceptsMouseClicks (false, true);
 
     visibility.addListener (this);
+    enabled.addListener (this);
     configNode.addListener (this);
     magicBuilder.getStylesheet().addListener (this);
 }
@@ -132,6 +133,7 @@ void GuiItem::configureComponent()
         return;
 
     component->setComponentID (configNode.getProperty (IDs::id, juce::String()).toString());
+    component->setName (magicBuilder.getStyleProperty (IDs::name, configNode).toString());
 
     if (auto* tooltipClient = dynamic_cast<juce::SettableTooltipClient*>(component))
     {
@@ -140,7 +142,9 @@ void GuiItem::configureComponent()
             tooltipClient->setTooltip (tooltip);
     }
 
-    component->setAccessible (magicBuilder.getStyleProperty (IDs::accessibility, configNode));
+    const auto accessibility = magicBuilder.getStyleProperty (IDs::accessibility, configNode);
+    if (! accessibility.isVoid())
+        component->setAccessible (accessibility);
     component->setTitle (magicBuilder.getStyleProperty (IDs::accessibilityTitle, configNode));
     component->setDescription (magicBuilder.getStyleProperty (IDs::accessibilityDescription, configNode).toString());
     component->setHelpText (magicBuilder.getStyleProperty (IDs::accessibilityHelpText, configNode).toString());
@@ -149,6 +153,10 @@ void GuiItem::configureComponent()
     auto  visibilityNode = magicBuilder.getStyleProperty (IDs::visibility, configNode);
     if (! visibilityNode.isVoid())
         visibility.referTo (magicBuilder.getMagicState().getPropertyAsValue (visibilityNode.toString()));
+
+    auto  enabledNode = magicBuilder.getStyleProperty (IDs::enabled, configNode);
+    if (! enabledNode.isVoid())
+        enabled.referTo (magicBuilder.getMagicState().getPropertyAsValue (enabledNode.toString()));
 }
 
 void GuiItem::configureFlexBoxItem (const juce::ValueTree& node)
@@ -290,6 +298,9 @@ void GuiItem::valueChanged (juce::Value& source)
 {
     if (source == visibility)
         setVisible (visibility.getValue());
+
+    if (source == enabled)
+        setEnabled (enabled.getValue());
 }
 
 void GuiItem::valueTreePropertyChanged (juce::ValueTree& treeThatChanged, const juce::Identifier&)

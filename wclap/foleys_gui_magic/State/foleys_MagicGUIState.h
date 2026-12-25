@@ -87,7 +87,7 @@ public:
      */
     juce::ValueTree& getGuiTree();
 
-    juce::ValueTree& getValueTree();
+    virtual juce::ValueTree& getValueTree();
 
     /**
      Set a file to save common settings for all instances

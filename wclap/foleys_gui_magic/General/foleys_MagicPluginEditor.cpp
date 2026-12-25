@@ -68,6 +68,17 @@ MagicPluginEditor::MagicPluginEditor (MagicProcessorState& stateToUse, std::uniq
 #endif
 }
 
+static MagicProcessorState& withGuiTree (MagicProcessorState& state, const char* xml, int xmlSize)
+{
+    state.setGuiValueTree (xml, xmlSize);
+    return state;
+}
+
+MagicPluginEditor::MagicPluginEditor (MagicProcessorState& stateToUse, const char* xml, int xmlSize, std::unique_ptr<MagicGUIBuilder> builderToUse)
+  : MagicPluginEditor (withGuiTree (stateToUse, xml, xmlSize), std::move (builderToUse))
+{
+}
+
 MagicPluginEditor::~MagicPluginEditor()
 {
 #if JUCE_MODULE_AVAILABLE_juce_opengl && FOLEYS_ENABLE_OPEN_GL_CONTEXT
@@ -94,7 +105,8 @@ void MagicPluginEditor::updateSize()
     {
         processorState.getLastEditorSize (width, height);
 
-        auto maximalBounds = juce::Desktop::getInstance().getDisplays().getTotalBounds (true);
+        // Not the screen's size: a web page has none until the editor is there
+        const juce::Rectangle<int> maximalBounds (1 << 16, 1 << 16);
         int minWidth = rootNode.getProperty (IDs::minWidth, 10);
         int minHeight = rootNode.getProperty (IDs::minHeight, 10);
         int maxWidth = rootNode.getProperty (IDs::maxWidth, maximalBounds.getWidth());
@@ -145,6 +157,29 @@ void MagicPluginEditor::resized()
     builder->updateLayout();
 
     processorState.setLastEditorSize (getWidth(), getHeight());
+}
+
+int MagicPluginEditor::getControlParameterIndex (juce::Component& c)
+{
+    juce::Component* comp = &c;
+    int count = 0;
+    while (comp != nullptr && count < 3) // loop through parents up two levels
+    {
+        if (auto* item = dynamic_cast<GuiItem*> (comp))
+        {
+            auto paramID = item->getControlledParameterID ({});
+            if (paramID.isNotEmpty())
+            {
+                if (const auto* param = processorState.getParameter (paramID))
+                    return param->getParameterIndex();
+            }
+        }
+
+        comp = comp->getParentComponent();
+        count++;
+    }
+
+    return -1;
 }
 
 } // namespace foleys

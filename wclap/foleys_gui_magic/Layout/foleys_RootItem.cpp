@@ -44,6 +44,7 @@ RootItem::RootItem (MagicGUIBuilder& builder, juce::ValueTree node)
 
 void RootItem::updateColours()
 {
+#if FOLEYS_ENABLE_TOOLTIP_WINDOW
     auto text = magicBuilder.getStyleProperty (IDs::tooltipText, configNode);
     if (! text.isVoid())
         tooltip.getLookAndFeel().setColour (juce::TooltipWindow::textColourId, Stylesheet::parseColour (text));
@@ -53,6 +54,10 @@ void RootItem::updateColours()
     auto outline = magicBuilder.getStyleProperty (IDs::tooltipOutline, configNode);
     if (! outline.isVoid())
         tooltip.getLookAndFeel().setColour (juce::TooltipWindow::outlineColourId, Stylesheet::parseColour (outline));
+
+#endif
+
+    decorator.updateColours (magicBuilder, configNode);
 
     for (const auto& child : *this)
         child->updateColours();

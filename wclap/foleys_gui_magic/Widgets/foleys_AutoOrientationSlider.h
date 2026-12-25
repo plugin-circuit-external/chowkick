@@ -45,7 +45,11 @@ class AutoOrientationSlider  : public juce::Slider
 {
 public:
 
-    AutoOrientationSlider() = default;
+    AutoOrientationSlider();
+
+    bool keyPressed (const juce::KeyPress& key) override;
+
+    void mouseDrag (const juce::MouseEvent& e) override;
 
     void setAutoOrientation (bool shouldAutoOrient)
     {

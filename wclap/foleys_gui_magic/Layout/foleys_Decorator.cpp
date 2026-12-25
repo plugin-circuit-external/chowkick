@@ -36,6 +36,22 @@
 namespace foleys
 {
 
+static auto getAdjustedCaptionSize (int defaultHeight, float defaultCaptionSize, int componentHeight)
+{
+    if (defaultHeight == 0)
+        return defaultCaptionSize;
+
+    if (defaultCaptionSize == 0.0f)
+        return 0.0f;
+
+    return (defaultCaptionSize / (float) defaultHeight) * (float) componentHeight;
+}
+
+static juce::Font getCaptionFont (float captionSize)
+{
+    return juce::Font (juce::FontOptions (captionSize * 0.8f, juce::Font::bold));
+}
+
 void Decorator::drawDecorator (juce::Graphics& g, juce::Rectangle<int> bounds)
 {
     juce::Graphics::ScopedSaveState stateSave (g);
@@ -85,8 +101,9 @@ void Decorator::drawDecorator (juce::Graphics& g, juce::Rectangle<int> bounds)
 
         g.setColour (captionColour);
 
-        g.setFont (captionSize * 0.8f);
-        g.drawFittedText (caption, clientBounds.caption, justification.getOnlyHorizontalFlags(), 1);
+        g.setFont (getCaptionFont (getAdjustedCaptionSize (defaultHeight, captionSize, bounds.getHeight())));
+        g.drawFittedText (caption, clientBounds.caption.reduced (3, 0), // the web page's font is wider, the captions would touch
+                          justification.getOnlyHorizontalFlags(), 1);
     }
 }
 
@@ -131,16 +148,17 @@ Decorator::ClientBounds Decorator::getClientBounds (juce::Rectangle<int> overall
 
     if (caption.isNotEmpty())
     {
+        const auto captionSizeToUse = getAdjustedCaptionSize (defaultHeight, captionSize, overallBounds.getHeight());
+
         if (justification == juce::Justification::centred)
             captionBox = overallBounds;
         else if (justification.getOnlyVerticalFlags() & juce::Justification::top)
-            captionBox = box.removeFromTop (captionSize).toNearestInt();
+            captionBox = box.removeFromTop (captionSizeToUse).toNearestInt();
         else if (justification.getOnlyVerticalFlags() & juce::Justification::bottom)
-            captionBox = box.removeFromBottom (captionSize).toNearestInt();
+            captionBox = box.removeFromBottom (captionSizeToUse).toNearestInt();
         else
         {
-            juce::Font f (captionSize * 0.8f);
-            auto w = float (f.getStringWidth (caption));
+            auto w = juce::GlyphArrangement::getStringWidth (getCaptionFont (captionSizeToUse), caption);
 
             if (justification.getOnlyHorizontalFlags() & juce::Justification::left)
                 captionBox = box.removeFromLeft (w).toNearestInt();
@@ -182,6 +200,10 @@ void Decorator::configure (MagicGUIBuilder& builder, const juce::ValueTree& node
     if (! sizeVar.isVoid())
         captionSize = static_cast<float> (sizeVar);
 
+    auto defaultHeightVar = builder.getStyleProperty (IDs::defaultHeight, node);
+    if (! defaultHeightVar.isVoid())
+        defaultHeight = static_cast<int> (defaultHeightVar);
+
     auto placementVar = builder.getStyleProperty (IDs::captionPlacement, node);
     if (! placementVar.isVoid() && placementVar.toString().isNotEmpty())
         justification = juce::Justification (makeJustificationsChoices()[placementVar.toString()]);
@@ -220,6 +242,7 @@ void Decorator::reset()
     caption.clear();
     justification = juce::Justification::centredTop;
     captionSize   = 20.0f;
+    defaultHeight = 0;
     captionColour = juce::Colours::silver;
 
     tabCaption.clear();

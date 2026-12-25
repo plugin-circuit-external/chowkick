@@ -9,14 +9,16 @@ repository = "https://github.com/Chowdhury-DSP/ChowKick"
 commit = "4a11869c961f1580b6cf5e8be2eb3aebdb42b1d2"
 changes = "Built for WebAssembly, with the editor as a separate web module. Without MTS-ESP."
 
-# The commit in use names two licences: BSD 3-Clause for non-commercial projects, or a paid one. Its owner has since put the whole
-# project under BSD 3-Clause alone (ffAudio/foleys_gui_magic 4f83f1e093, 2023-07-27)
+# Not the commit ChowKick uses: that is for non-commercial projects only. See wclap/foleys_gui_magic/CHANGES.md
 [[component]]
 name = "foleys_gui_magic"
 license = "BSD-3-Clause"
 url = "https://github.com/ffAudio/foleys_gui_magic"
-paths = ["modules/foleys_gui_magic"]
-notice = ["wclap/licenses/foleys_gui_magic.txt"]
+revision = "7703def6"
+copyright = ["Copyright (c) 2019-2023, Foleys Finest Audio - Daniel Walz", "Changes by Jatin Chowdhury and Kai Mikkelsen, 2020-2022"]
+note = "with the changes of Chowdhury-DSP's fork"
+paths = ["wclap/foleys_gui_magic"]
+notice = ["wclap/foleys_gui_magic/LICENSE.md", "wclap/foleys_gui_magic/CHANGES.md"]
 
 # chowdsp_utils has a licence for each module, named in the module's header
 [[component]]

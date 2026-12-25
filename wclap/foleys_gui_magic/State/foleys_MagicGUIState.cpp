@@ -70,12 +70,12 @@ std::function<void()> MagicGUIState::getTrigger (const juce::Identifier& trigger
 
 juce::ValueTree MagicGUIState::getPropertyRoot()
 {
-    return state.getOrCreateChildWithName (IDs::properties, nullptr);
+    return getValueTree().getOrCreateChildWithName (IDs::properties, nullptr);
 }
 
 juce::ValueTree MagicGUIState::getPropertyRoot() const
 {
-    return state.getChildWithName (IDs::properties);
+    return const_cast<MagicGUIState*> (this)->getValueTree().getChildWithName (IDs::properties);
 }
 
 void MagicGUIState::setGuiValueTree (const juce::ValueTree& dom)

@@ -55,6 +55,11 @@ public:
      */
     MagicPluginEditor (MagicProcessorState& processorState, std::unique_ptr<MagicGUIBuilder> builder = {});
 
+    /**
+     The same with the GUI from the XML in the binary data, which becomes the state's GUI tree.
+     */
+    MagicPluginEditor (MagicProcessorState& stateToUse, const char* xml, int xmlSize, std::unique_ptr<MagicGUIBuilder> builderToUse = {});
+
     ~MagicPluginEditor() override;
 
     /**
@@ -72,6 +77,8 @@ public:
     void paint (juce::Graphics& g) override;
 
     void resized() override;
+
+    int getControlParameterIndex (juce::Component&) override;
 
 private:
 

@@ -1,5 +1,6 @@
 # ChowKick as a WCLAP, see circuit-forge/cmake/circuit-forge.cmake for the two configurations.
-# Submodules it needs: chowdsp_utils, chowdsp_wdf, foleys_gui_magic and tuning-library. Not JUCE, MTS-ESP or clap-juce-extensions.
+# Submodules it needs: chowdsp_utils, chowdsp_wdf and tuning-library. Not JUCE, MTS-ESP or clap-juce-extensions, nor
+# foleys_gui_magic: that is the free version in this folder, see NOTES.md.
 cmake_minimum_required(VERSION 3.25)
 project(chowkick-wclap VERSION 1.2.0 LANGUAGES C CXX ASM)
 
@@ -79,9 +80,6 @@ if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
         "font.getStringWidth (whitespace)" "${WIDTH} (font, whitespace)" "font.getStringWidth (name + \": \")" "${WIDTH} (font, name + \": \")")
     patched(${GUI}/Presets/chowdsp_PresetsComp.cpp chowdsp_gui/Presets/chowdsp_PresetsComp.cpp # not used: WebPresetsComp.h asks instead
         "NativeMessageBox::showMessageBox (" "NativeMessageBox::showMessageBoxAsync (" "cannot be undone.\")" "cannot be undone.\", nullptr, nullptr)")
-    patched(foleys_gui_magic/foleys_gui_magic.cpp foleys_gui_magic.cpp)
-    patched(foleys_gui_magic/Layout/foleys_Decorator.cpp Layout/foleys_Decorator.cpp "f.getStringWidth (caption)" "${WIDTH} (f, caption)"
-        "clientBounds.caption," "clientBounds.caption.reduced (3, 0),") # the page's font is wider, the captions would touch
 endif()
 circuit_forge_binary_data(BINARY_DATA BinaryData ${RESOURCES})
 list(TRANSFORM MODULES REPLACE "(.+)/(.+)" "${CHOWDSP}/\\1/\\2/\\2.cpp")
@@ -94,7 +92,7 @@ target_include_directories(chowkick_processor PUBLIC "${CMAKE_BINARY_DIR}/sse" "
     "${CHOWDSP}/common" "${CHOWDSP}/dsp" "${CHOWDSP}/gui" "${CHOWDSP}/plugin"
     "${ROOT}/modules/chowdsp_wdf/include" "${ROOT}/modules/tuning-library/include")
 target_compile_definitions(chowkick_processor PUBLIC ${AVAILABLE}
-    FOLEYS_SHOW_GUI_EDITOR_PALLETTE=0 FOLEYS_ENABLE_BINARY_DATA=1
+    FOLEYS_SHOW_GUI_EDITOR_PALLETTE=0 FOLEYS_ENABLE_BINARY_DATA=1 FOLEYS_ENABLE_TOOLTIP_WINDOW=0
     __SSE__=1 __SSE2__=1 __SSE3__=1 __SSSE3__=1 __SSE4_1__=1)
 target_compile_options(chowkick_processor PRIVATE -w)
 target_link_libraries(chowkick_processor PUBLIC circuit_forge_juce)
@@ -102,16 +100,15 @@ target_link_libraries(chowkick_processor PUBLIC circuit_forge_juce)
 if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
     target_sources(chowkick_processor PRIVATE "${PATCHED}/chowdsp_gui/chowdsp_gui.cpp")
     target_include_directories(chowkick_processor BEFORE PUBLIC "${PATCHED}")
-    target_include_directories(chowkick_processor PUBLIC "${ROOT}/modules" "${CHOWDSP}/gui/chowdsp_gui" "${CHOWDSP}/gui/chowdsp_gui/PluginComponents"
+    target_include_directories(chowkick_processor PUBLIC "${CHOWDSP}/gui/chowdsp_gui" "${CHOWDSP}/gui/chowdsp_gui/PluginComponents"
         "${CHOWDSP}/gui/chowdsp_gui/Presets")
     target_compile_definitions(chowkick_processor PUBLIC JUCE_MODULE_AVAILABLE_foleys_gui_magic=1)
     set(FONTS "${CIRCUIT_FORGE}/.toolchains/fonts/DejaVuSans.ttf" "${CIRCUIT_FORGE}/.toolchains/fonts/DejaVuSans-Bold.ttf")
     circuit_forge_binary_data(WEB_FONTS WebFonts ${FONTS})
     add_executable(chowkick_editor editor.cpp "${SRC}/gui/FilterViewer.cpp" "${SRC}/gui/PulseViewer.cpp" "${SRC}/gui/TuningMenu.cpp"
         "${SRC}/gui/SettingsButton.cpp" "${SRC}/gui/ModulatableSlider.cpp"
-        "${PATCHED}/foleys_gui_magic.cpp" ${WEB_FONTS})
+        "${CMAKE_CURRENT_LIST_DIR}/foleys_gui_magic/foleys_gui_magic.cpp" ${WEB_FONTS})
     target_compile_options(chowkick_editor PRIVATE -w)
-    target_include_directories(chowkick_editor PRIVATE "${ROOT}/modules/foleys_gui_magic")
     target_link_libraries(chowkick_editor PRIVATE chowkick_processor)
     circuit_forge_editor(chowkick_editor BUNDLE "${BUNDLE}" PAGE "${CMAKE_CURRENT_LIST_DIR}/index.html")
 else()

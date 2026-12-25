@@ -55,6 +55,13 @@ public:
     MagicProcessorState (juce::AudioProcessor& processorToUse);
 
     /**
+     For a processor with an AudioProcessorValueTreeState: the editor's size and the properties are kept in its state.
+     */
+    MagicProcessorState (juce::AudioProcessor& processorToUse, juce::AudioProcessorValueTreeState& parameterState);
+
+    juce::ValueTree& getValueTree() override { return valueTreeState != nullptr ? valueTreeState->state : MagicGUIState::getValueTree(); }
+
+    /**
      Returns the IDs of AudioProcessorParameters for selection
      */
     juce::StringArray getParameterNames() const override;
@@ -143,6 +150,7 @@ private:
     void timerCallback() override;
 
     juce::AudioProcessor& processor;
+    juce::AudioProcessorValueTreeState* valueTreeState = nullptr;
 
     ParameterManager    parameters { processor };
     MidiParameterMapper midiMapper { *this };

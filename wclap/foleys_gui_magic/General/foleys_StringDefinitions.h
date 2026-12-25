@@ -59,6 +59,9 @@ namespace IDs
     static juce::Identifier webBrowser   { "WebBrowserComponent" };
 
     static juce::Identifier visibility   { "visibility" };
+    static juce::Identifier enabled      { "enabled" };
+    static juce::Identifier group        { "group" };
+    static juce::Identifier defaultHeight { "default-height" };
     static juce::Identifier caption      { "caption" };
     static juce::Identifier captionPlacement { "caption-placement" };
     static juce::Identifier captionColour { "caption-color" };

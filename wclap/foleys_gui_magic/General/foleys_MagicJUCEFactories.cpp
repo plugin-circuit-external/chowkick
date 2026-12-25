@@ -59,6 +59,8 @@ public:
 
     static const juce::Identifier  pSliderTextBox;
     static const juce::StringArray pTextBoxPositions;
+    static const juce::Identifier  pSliderTextBoxWidth;
+    static const juce::Identifier  pSliderTextBoxHeight;
 
     static const juce::Identifier  pValue;
     static const juce::Identifier  pMinValue;
@@ -91,6 +93,8 @@ public:
     {
         attachment.reset();
 
+        slider.setTitle (magicBuilder.getStyleProperty (IDs::name, configNode));
+
         auto type = getProperty (pSliderType).toString();
         slider.setAutoOrientation (type.isEmpty() || type == pSliderTypes [0]);
 
@@ -106,16 +110,22 @@ public:
             slider.setSliderStyle (juce::Slider::IncDecButtons);
 
         auto textbox = getProperty (pSliderTextBox).toString();
+        int textBoxWidth = getProperty (pSliderTextBoxWidth);
+        int textBoxHeight = getProperty (pSliderTextBoxHeight);
+        if (textBoxWidth == 0)
+            textBoxWidth = slider.getTextBoxWidth();
+        if (textBoxHeight == 0)
+            textBoxHeight = slider.getTextBoxHeight();
         if (textbox == pTextBoxPositions [0])
-            slider.setTextBoxStyle (juce::Slider::NoTextBox, false, slider.getTextBoxWidth(), slider.getTextBoxHeight());
+            slider.setTextBoxStyle (juce::Slider::NoTextBox, false, textBoxWidth, textBoxHeight);
         else if (textbox == pTextBoxPositions [1])
-            slider.setTextBoxStyle (juce::Slider::TextBoxAbove, false, slider.getTextBoxWidth(), slider.getTextBoxHeight());
+            slider.setTextBoxStyle (juce::Slider::TextBoxAbove, false, textBoxWidth, textBoxHeight);
         else if (textbox == pTextBoxPositions [3])
-            slider.setTextBoxStyle (juce::Slider::TextBoxLeft, false, slider.getTextBoxWidth(), slider.getTextBoxHeight());
+            slider.setTextBoxStyle (juce::Slider::TextBoxLeft, false, textBoxWidth, textBoxHeight);
         else if (textbox == pTextBoxPositions [4])
-            slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, slider.getTextBoxWidth(), slider.getTextBoxHeight());
+            slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, textBoxWidth, textBoxHeight);
         else
-            slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, slider.getTextBoxWidth(), slider.getTextBoxHeight());
+            slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, textBoxWidth, textBoxHeight);
 
         double minValue = getProperty (pMinValue);
         double maxValue = getProperty (pMaxValue);
@@ -173,6 +183,15 @@ public:
         return &slider;
     }
 
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        auto numSources = juce::Desktop::getInstance().getNumDraggingMouseSources();
+        if (numSources > 1)
+            return;
+
+        GuiItem::mouseDrag (e);
+    }
+
 private:
     AutoOrientationSlider slider;
     std::unique_ptr<juce::SliderParameterAttachment> attachment;
@@ -183,6 +202,8 @@ const juce::Identifier  SliderItem::pSliderType   { "slider-type" };
 const juce::StringArray SliderItem::pSliderTypes  { "auto", "linear-horizontal", "linear-vertical", "rotary", "rotary-horizontal-vertical", "inc-dec-buttons" };
 const juce::Identifier  SliderItem::pSliderTextBox    { "slider-textbox" };
 const juce::StringArray SliderItem::pTextBoxPositions { "no-textbox", "textbox-above", "textbox-below", "textbox-left", "textbox-right" };
+const juce::Identifier  SliderItem::pSliderTextBoxWidth { "slidertext-width" };
+const juce::Identifier  SliderItem::pSliderTextBoxHeight { "slidertext-height" };
 const juce::Identifier  SliderItem::pValue      { "value" };
 const juce::Identifier  SliderItem::pMinValue   { "min-value" };
 const juce::Identifier  SliderItem::pMaxValue   { "max-value" };
@@ -222,7 +243,9 @@ public:
     {
         attachment.reset();
 
-        auto paramID = configNode.getProperty (IDs::parameter, juce::String()).toString();
+        comboBox.setDescription (magicBuilder.getStyleProperty (IDs::name, configNode));
+
+        auto paramID = getControlledParameterID ({});
         if (paramID.isNotEmpty())
         {
             if (auto* parameter = getMagicState().getParameter (paramID))
@@ -239,6 +262,11 @@ public:
         std::vector<SettableProperty> props;
         props.push_back ({ configNode, IDs::parameter, SettableProperty::Choice, {}, magicBuilder.createParameterMenuLambda() });
         return props;
+    }
+
+    juce::String getControlledParameterID (juce::Point<int>) override
+    {
+        return configNode.getProperty (IDs::parameter, juce::String()).toString();
     }
 
     juce::Component* getWrappedComponent() override
@@ -261,6 +289,7 @@ public:
     FOLEYS_DECLARE_GUI_FACTORY (TextButtonItem)
 
     static const juce::Identifier pText;
+    static const juce::Identifier pTextOn;
     static const juce::Identifier pProperty;
     static const juce::Identifier pOnClick;
 
@@ -277,11 +306,19 @@ public:
         addAndMakeVisible (button);
     }
 
+    juce::String getButtonText() const noexcept
+    {
+        auto textID = button.getToggleState() && magicBuilder.getStyleProperty (pTextOn, configNode).toString().isNotEmpty() ? pTextOn : pText;
+        return magicBuilder.getStyleProperty (textID, configNode);
+    }
+
     void update() override
     {
         attachment.reset();
 
-        auto parameterName = configNode.getProperty (IDs::parameter, juce::String()).toString();
+        button.setTitle (magicBuilder.getStyleProperty (IDs::name, configNode));
+
+        auto parameterName = getControlledParameterID ({});
         auto radioValue    = getProperty (IDs::buttonRadioValue);
         auto propertyName  = getProperty (pProperty).toString();
 
@@ -300,7 +337,7 @@ public:
         }
 
         button.setClickingTogglesState (parameterName.isNotEmpty() || groupID > 0);
-        button.setButtonText (magicBuilder.getStyleProperty (pText, configNode));
+        button.setButtonText (getButtonText());
 
         auto triggerID = getProperty (pOnClick).toString();
         triggerToCall = triggerID.isNotEmpty() ? getMagicState().getTrigger (triggerID) : nullptr;
@@ -313,14 +350,21 @@ public:
 
                 if (triggerToCall)
                     triggerToCall();
+                button.setButtonText (getButtonText());
             };
         }
         else
         {
-            button.onClick = triggerToCall;
+            button.onClick = [this]
+            {
+                if (triggerToCall)
+                    triggerToCall();
+                button.setButtonText (getButtonText());
+            };
         }
 
-        handler.setRadioGroupValue(radioValue, getMagicState().getParameter(parameterName));
+        // Only a radio button: the handler would set another button's parameter to 0 on each click
+        handler.setRadioGroupValue (radioValue, radioValue.isVoid() ? nullptr : getMagicState().getParameter (parameterName));
     }
 
     std::vector<SettableProperty> getSettableProperties() const override
@@ -329,6 +373,7 @@ public:
 
         props.push_back ({ configNode, IDs::parameter, SettableProperty::Choice, {}, magicBuilder.createParameterMenuLambda() });
         props.push_back ({ configNode, pText, SettableProperty::Text, {}, {} });
+        props.push_back ({ configNode, pTextOn, SettableProperty::Text, {}, {} });
         props.push_back ({ configNode, pProperty, SettableProperty::Choice, {}, magicBuilder.createPropertiesMenuLambda() });
         props.push_back ({ configNode, pOnClick, SettableProperty::Choice, {}, magicBuilder.createTriggerMenuLambda() });
         props.push_back ({ configNode, IDs::buttonRadioGroup, SettableProperty::Number, {}, {} });
@@ -337,13 +382,37 @@ public:
         return props;
     }
 
+    juce::String getControlledParameterID (juce::Point<int>) override
+    {
+        return configNode.getProperty (IDs::parameter, juce::String()).toString();
+    }
+
     juce::Component* getWrappedComponent() override
     {
         return &button;
     }
 
 private:
-    juce::TextButton button;
+    class NoModsTextButton : public juce::TextButton
+    {
+    public:
+        NoModsTextButton() = default;
+
+        void mouseDown (const juce::MouseEvent& e) override
+        {
+            if (e.mods.isAnyModifierKeyDown())
+                return;
+
+            juce::TextButton::mouseDown (e);
+        }
+        void mouseUp (const juce::MouseEvent& e) override
+        {
+            if (e.mods.isAnyModifierKeyDown())
+                return;
+
+            juce::TextButton::mouseUp (e);
+        }
+    } button;
     RadioButtonHandler handler {button, magicBuilder.getRadioButtonManager()};
     std::unique_ptr<juce::ButtonParameterAttachment> attachment;
     std::function<void()> triggerToCall;
@@ -352,6 +421,7 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TextButtonItem)
 };
 const juce::Identifier TextButtonItem::pText     { "text" };
+const juce::Identifier TextButtonItem::pTextOn   { "text_on" };
 const juce::Identifier TextButtonItem::pOnClick  { "onClick" };
 const juce::Identifier TextButtonItem::pProperty { "property" };
 
@@ -382,7 +452,7 @@ public:
     {
         attachment.reset();
 
-        auto parameterName = configNode.getProperty (IDs::parameter, juce::String()).toString();
+        auto parameterName = getControlledParameterID ({});
         auto radioValue = getProperty (IDs::buttonRadioValue);
         if (parameterName.isNotEmpty() && radioValue.isVoid())
             attachment = getMagicState().createAttachment (parameterName, button);
@@ -402,7 +472,8 @@ public:
             button.setClickingTogglesState (true);
         }
 
-        handler.setRadioGroupValue(radioValue, getMagicState().getParameter(parameterName));
+        // Only a radio button: the handler would set another button's parameter to 0 on each click
+        handler.setRadioGroupValue (radioValue, radioValue.isVoid() ? nullptr : getMagicState().getParameter (parameterName));
     }
 
     std::vector<SettableProperty> getSettableProperties() const override
@@ -414,6 +485,11 @@ public:
         props.push_back ({ configNode, IDs::buttonRadioGroup, SettableProperty::Number, {}, {} });
         props.push_back ({ configNode, IDs::buttonRadioValue, SettableProperty::Number, {}, {} });
         return props;
+    }
+
+    juce::String getControlledParameterID (juce::Point<int>) override
+    {
+        return configNode.getProperty (IDs::parameter, juce::String()).toString();
     }
 
     juce::Component* getWrappedComponent() override

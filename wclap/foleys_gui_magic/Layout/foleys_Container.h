@@ -127,6 +127,8 @@ public:
      */
     GuiItem* findGuiItem (const juce::ValueTree& node) override;
 
+    juce::ValueTree& getConfigNode() { return configNode; }
+
 #if FOLEYS_SHOW_GUI_EDITOR_PALLETTE
     /**
      This switches this node and all it's descendents in the edit
@@ -140,14 +142,9 @@ private:
     class Scroller : public juce::Viewport
     {
     public:
-        Scroller (Container& owner);
-
-        void paint (juce::Graphics& g) override;
-        void setBackgroundColour (juce::Colour colour);
+        Scroller();
 
     private:
-        Container& owner;
-        juce::Colour backgroundColour;
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Scroller)
     };
 
@@ -157,20 +154,29 @@ private:
 
     void updateTabbedButtons();
     void updateSelectedTab();
+    void addComponentToAccessibilityGroup (const juce::String& groupName, juce::Component* comp);
 
     juce::Value   currentTab { juce::var {0} };
-    int           tabbarHeight  = 30;
+    int           tabbarHeight  = 40;
     int           refreshRateHz = 30;
     LayoutType    layout = LayoutType::FlexBox;
     juce::FlexBox flexBox;
     ScrollMode    scrollMode = ScrollMode::NoScroll;
 
     juce::Component                         containerBox;
-    Scroller                                viewport { *this };
+    Scroller                                viewport;
     std::unique_ptr<juce::TabbedButtonBar>  tabbedButtons;
     std::vector<std::unique_ptr<GuiItem>>   children;
 
     std::vector<juce::Component::SafePointer<MagicPlotComponent>> plotComponents;
+
+    std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
+    std::unique_ptr<juce::ComponentTraverser> createKeyboardFocusTraverser() override;
+    bool shouldFocusFirstComponent = true;
+    bool skipSettingTabAsDefaultComponent = false;
+
+    std::vector<juce::String> accessibilityGroupNames;
+    juce::OwnedArray<juce::Component> accessibilityGroups;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Container)
 };

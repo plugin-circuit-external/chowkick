@@ -41,6 +41,12 @@ MagicProcessorState::MagicProcessorState (juce::AudioProcessor& processorToUse)
 {
 }
 
+MagicProcessorState::MagicProcessorState (juce::AudioProcessor& processorToUse, juce::AudioProcessorValueTreeState& parameterState)
+  : MagicProcessorState (processorToUse)
+{
+    valueTreeState = &parameterState;
+}
+
 juce::StringArray MagicProcessorState::getParameterNames() const
 {
     return parameters.getParameterNames();
@@ -140,8 +146,9 @@ bool MagicProcessorState::getLastEditorSize (int& width, int& height)
 
 void MagicProcessorState::getStateInformation (juce::MemoryBlock& destData)
 {
-    auto newState = getValueTree();
-    parameters.saveParameterValues (newState);
+    auto newState = valueTreeState != nullptr ? valueTreeState->copyState() : getValueTree();
+    if (valueTreeState == nullptr)
+        parameters.saveParameterValues (newState);
 
     juce::MemoryOutputStream stream (destData, false);
     newState.writeToStream (stream);
@@ -157,9 +164,15 @@ void MagicProcessorState::setStateInformation (const void* data, int sizeInBytes
     if (newState.getType() != tree.getType())
         return;
 
-    newState.copyPropertiesAndChildrenFrom (tree, nullptr);
-
-    parameters.loadParameterValues (newState);
+    if (valueTreeState != nullptr)
+    {
+        valueTreeState->replaceState (tree);
+    }
+    else
+    {
+        newState.copyPropertiesAndChildrenFrom (tree, nullptr);
+        parameters.loadParameterValues (newState);
+    }
 
     if (editor)
     {

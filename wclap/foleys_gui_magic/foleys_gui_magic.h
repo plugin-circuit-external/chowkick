@@ -38,8 +38,7 @@
     name:          Foleys GUI magic
     description:   This module allows to create GUI with a drag and drop editor
     dependencies:  juce_core, juce_audio_basics, juce_audio_devices, juce_audio_formats,
-                   juce_audio_utils, juce_audio_processors, juce_gui_basics, juce_dsp,
-                   juce_cryptography
+                   juce_audio_utils, juce_audio_processors, juce_gui_basics, juce_dsp
 
     website:       https://foleysfinest.com/
     license:       BSD V2 3-clause
@@ -52,10 +51,20 @@
 #pragma once
 
 /** Config: FOLEYS_SHOW_GUI_EDITOR_PALLETTE
-            Enables the GUI editor palette allowing to edit the GUI. Ideally set this to 0 in a release build.
+            This copy is without the GUI editor.
   */
 #ifndef FOLEYS_SHOW_GUI_EDITOR_PALLETTE
-#define FOLEYS_SHOW_GUI_EDITOR_PALLETTE 1
+#define FOLEYS_SHOW_GUI_EDITOR_PALLETTE 0
+#endif
+#if FOLEYS_SHOW_GUI_EDITOR_PALLETTE
+#error "This copy of foleys_gui_magic is without the GUI editor"
+#endif
+
+/** Config: FOLEYS_ENABLE_TOOLTIP_WINDOW
+            Shows the tooltips in a window of their own. Set it to 0 if the plugin has another place for them.
+  */
+#ifndef FOLEYS_ENABLE_TOOLTIP_WINDOW
+#define FOLEYS_ENABLE_TOOLTIP_WINDOW 1
 #endif
 
 /** Config: FOLEYS_ENABLE_BINARY_DATA
@@ -81,8 +90,16 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_utils/juce_audio_utils.h>
+
+#if JUCE_MODULE_AVAILABLE_juce_cryptography
 #include <juce_cryptography/juce_cryptography.h>
+#endif
+
+#if CHOWDSP_USE_CUSTOM_JUCE_DSP
+#include <chowdsp_juce_dsp/chowdsp_juce_dsp.h>
+#else
 #include <juce_dsp/juce_dsp.h>
+#endif
 
 #if JUCE_MODULE_AVAILABLE_juce_opengl && FOLEYS_ENABLE_OPEN_GL_CONTEXT
 #include <juce_opengl/juce_opengl.h>

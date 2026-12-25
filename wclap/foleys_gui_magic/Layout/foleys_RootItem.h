@@ -49,7 +49,9 @@ public:
 
 private:
     
+#if FOLEYS_ENABLE_TOOLTIP_WINDOW
     juce::TooltipWindow tooltip { this };
+#endif
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RootItem)
     

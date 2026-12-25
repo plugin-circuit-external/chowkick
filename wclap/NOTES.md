@@ -4,7 +4,7 @@ A WCLAP port of [ChowKick](https://github.com/Chowdhury-DSP/ChowKick) by Jatin C
 not an official build.
 
 Build: `scripts/build-port.sh ../chowkick` in `circuit-forge`. It needs the submodules `modules/chowdsp_utils`,
-`modules/chowdsp_wdf`, `modules/foleys_gui_magic` and `modules/tuning-library`.
+`modules/chowdsp_wdf` and `modules/tuning-library`.
 
 ## What works
 
@@ -29,7 +29,6 @@ are identical to the bit, one differs by -82 dB.
 
 ## What doesn't
 
-- An editor that is opened while the host runs no audio lists the user's presets, and shows held notes, only once audio runs.
 - MTS-ESP is left out, as a sandbox can't reach the MTS-ESP library. The parameter "Use MTS" stays and does nothing, as in the
   original without a master.
 - Presets are kept in a folder of the plugin's own. They are only kept between sessions if the host gives the plugin such a
@@ -51,12 +50,14 @@ Not tested: the page in a native host, long sessions.
 - A scale without a description keeps its file's name (`Trigger.cpp`). In the original it is ignored after the state is loaded
   again. Here every tuning reaches the module as a state.
 - The menus of the bottom bar open above it, a page has no room below.
-- `CMakeLists.txt` changes a few lines of chowdsp_utils and foleys_gui_magic in copies, for JUCE 8 and WebAssembly. xsimd uses
-  its SSE4.1 code, with Emscripten's headers for it.
+- The editor is built with a newer foleys_gui_magic, in `foleys_gui_magic`. Its `CHANGES.md` says what was changed there.
+- `CMakeLists.txt` changes a few lines of chowdsp_utils in copies, for JUCE 8 and WebAssembly. xsimd uses its SSE4.1 code, with
+  Emscripten's headers for it.
 
 ## Licences in the source tree
 
 - The plugin is under the BSD 3-clause licence. Some of the chowdsp modules it uses are under GPL-3.0, and JUCE is under
   AGPL-3.0, so the bundle as a whole is too.
-- The commit of foleys_gui_magic in use is free for non-commercial projects under the BSD 3-clause licence, with a paid licence
-  for others. Its owner put the project under the BSD 3-clause licence alone in July 2023.
+- The submodule `modules/foleys_gui_magic` is free for non-commercial projects only and isn't used. The build has ffAudio's
+  version of July 2023, which is under the BSD 3-clause licence, with the changes that Jatin Chowdhury and Kai Mikkelsen made
+  in the fork ChowKick uses. The fork has no licence text of its own for them.
