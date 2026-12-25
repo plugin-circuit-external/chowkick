@@ -27,10 +27,9 @@ The sound was compared natively with the unchanged original: 161 renders, the pa
 The built module against the native original for x86-64, 158 renders of 1.9 s with the noise generator's seed fixed in both: 157
 are identical to the bit, one differs by -82 dB.
 
-With parameters that move while it plays, 273 renders: at most -127 dB for knobs that move slowly, in a sine or in steps, against
-the original with the same maths functions as the module. Against the original with macOS's, a few renders differ more, up to -5 dB: a
-last digit decides there whether a ramp starts again. Changes of only the last digit of a parameter's value are left out by the
-kit, the original would start a ramp for them.
+With parameters that move while it plays, 413 renders against the original with the same maths functions as the module: at most
+-113 dB, and -43 dB for changes near the last digit of a value. Against the original with macOS's maths functions a few renders
+differ more, up to -5 dB: a last digit decides there whether a ramp starts again.
 
 ## What doesn't
 
@@ -56,6 +55,7 @@ Not tested: the page in a native host, long sessions.
 - `PresetManager` has a folder of its own in the web editor, as on iOS. Files with any case of the extension are found, broken
   ones are left out, and a preset gets a legal file name while the menu shows its real one.
 - `WebPresetsComp.h` is the preset menu without dialogs that block.
+- A value in a preset that is no finite number becomes the parameter's default. The original takes it as it is.
 - A scale without a description keeps its file's name (`Trigger.cpp`). In the original it is ignored after the state is loaded
   again. Here every tuning reaches the module as a state.
 - The menus of the bottom bar open above it, a page has no room below.

@@ -88,6 +88,11 @@ void PresetManager::loadPresetState (const juce::XmlElement* xml)
             newState.appendChild (curParamTree.createCopy(), nullptr);
     }
 
+    // A damaged file can have "nan", which the filters would never get rid of
+    for (auto param : newState)
+        if (const auto* parameter = vts.getParameter (param["id"].toString()); parameter != nullptr && ! std::isfinite ((float) param["value"]))
+            param.setProperty ("value", parameter->convertFrom0to1 (parameter->getDefaultValue()), nullptr);
+
     vts.replaceState (newState);
 }
 

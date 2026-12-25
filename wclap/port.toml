@@ -126,6 +126,7 @@ notice = ["kit:licenses/Apache-2.0.txt"]
 
 [[component]]
 name = "Font Awesome Free: cog"
+kind = "artwork"
 license = "CC-BY-4.0"
 url = "https://fontawesome.com"
 note = "coloured white"
