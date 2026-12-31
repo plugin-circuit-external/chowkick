@@ -132,3 +132,19 @@ url = "https://fontawesome.com"
 note = "coloured white"
 paths = ["res/cog-solid.svg"]
 notice = ["wclap/licenses/font-awesome.txt"]
+
+[[component]]
+name = "sst-cpputils"
+license = "MIT"
+url = "https://github.com/surge-synthesizer/sst-cpputils"
+note = "enumerate and zip, copied into chowdsp_utils"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_Iterators.h"]
+notice = ["wclap/licenses/sst-cpputils-MIT.txt"]
+
+[[component]]
+name = "enumerate() by Nathan Reed"
+license = "CC-BY-4.0"
+url = "https://www.reedbeta.com/blog/python-like-enumerate-in-cpp17/"
+copyright = ["© Nathan Reed"]
+note = "in chowdsp_utils, with small changes"
+notice = ["wclap/licenses/enumerate.txt"]
