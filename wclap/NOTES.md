@@ -67,6 +67,8 @@ Not tested: the page in a native host, long sessions.
 
 - The plugin is under the BSD 3-clause licence. Some of the chowdsp modules it uses are under GPL-3.0, and JUCE is under
   AGPL-3.0, so the bundle as a whole is too.
+- tuning-library reads the lines of tuning files with a function from a gist without a licence. It isn't in the bundle:
+  `shim/getline.h` is written anew, and `CMakeLists.txt` puts it into a copy of the library.
 - The submodule `modules/foleys_gui_magic` is free for non-commercial projects only and isn't used. The build has ffAudio's
   version of July 2023, which is under the BSD 3-clause licence, and nothing of the fork that ChowKick uses.
 - One commit in this branch's history, `8cef61e`, has 268 lines from that fork, whose licence is only for non-commercial projects. They were

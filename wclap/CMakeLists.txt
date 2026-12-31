@@ -55,6 +55,13 @@ function(patched from to)
     endif()
 endfunction()
 
+# Reading a line is from a gist without a licence in the original: wclap/shim/getline.h does it here
+patched(tuning-library/include/Tunings.h tuning-library/Tunings.h)
+patched(tuning-library/include/TuningsImpl.h tuning-library/TuningsImpl.h
+    "#include <math.h>\n" "#include <math.h>\n#include \"getline.h\"\n"
+    "// Thank you to: https://gist.github.com/josephwb/df09e3a71679461fc104\ninline std::istream &getlineEndingIndependent(std::istream &is, std::string &t)\n{" "#if 0\n{"
+    "inline double locale_atof(" "#endif\ninline double locale_atof(")
+
 file(GLOB PRESETS "${ROOT}/res/presets/*.chowpreset")
 set(RESOURCES ${PRESETS})
 set(MODULES dsp/chowdsp_filters dsp/chowdsp_math dsp/chowdsp_dsp_data_structures plugin/chowdsp_parameters
@@ -91,7 +98,7 @@ add_library(chowkick_processor OBJECT "${SRC}/ChowKick.cpp" "${SRC}/presets/Pres
 target_include_directories(chowkick_processor PUBLIC "${CMAKE_BINARY_DIR}/sse" "${CMAKE_CURRENT_LIST_DIR}/shim"
     "${CMAKE_CURRENT_LIST_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated" "${SRC}"
     "${CHOWDSP}/common" "${CHOWDSP}/dsp" "${CHOWDSP}/gui" "${CHOWDSP}/plugin"
-    "${ROOT}/modules/chowdsp_wdf/include" "${ROOT}/modules/tuning-library/include")
+    "${ROOT}/modules/chowdsp_wdf/include" "${PATCHED}/tuning-library")
 target_compile_definitions(chowkick_processor PUBLIC ${AVAILABLE}
     FOLEYS_SHOW_GUI_EDITOR_PALLETTE=0 FOLEYS_ENABLE_BINARY_DATA=1 FOLEYS_ENABLE_TOOLTIP_WINDOW=0
     __SSE__=1 __SSE2__=1 __SSE3__=1 __SSSE3__=1 __SSE4_1__=1)
