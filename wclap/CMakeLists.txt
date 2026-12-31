@@ -60,7 +60,23 @@ patched(tuning-library/include/Tunings.h tuning-library/Tunings.h)
 patched(tuning-library/include/TuningsImpl.h tuning-library/TuningsImpl.h
     "#include <math.h>\n" "#include <math.h>\n#include \"getline.h\"\n"
     "// Thank you to: https://gist.github.com/josephwb/df09e3a71679461fc104\ninline std::istream &getlineEndingIndependent(std::istream &is, std::string &t)\n{" "#if 0\n{"
-    "inline double locale_atof(" "#endif\ninline double locale_atof(")
+    "inline double locale_atof(" "#endif\ninline double locale_atof("
+    # The original always takes the first repetition of the mapping and reads outside of the keys if the reference note isn't in it
+    "    int posScale0 = 256 + k.middleNote;" "    int middleNote = k.middleNote;
+    if (k.count > 0)
+    {
+        const int distance = k.tuningConstantNote - middleNote;
+        middleNote += (distance / k.count - (distance % k.count < 0 ? 1 : 0)) * k.count;
+    }
+    int posScale0 = 256 + middleNote;"
+    "k.tuningConstantNote - k.middleNote;" "k.tuningConstantNote - middleNote;"
+    # and behind the scale if a key has a degree above it
+    "                    thisRound = cm - 1;" "                    thisRound = cm - 1;
+                    if (thisRound >= s.count)
+                    {
+                        rounds += thisRound / s.count;
+                        thisRound %= s.count;
+                    }")
 
 # Reading the numbers of a version is from an answer on Stack Overflow in the original: shim/version_number.h does it here
 set(NUMBERS chowdsp_utils/modules/plugin/chowdsp_version)

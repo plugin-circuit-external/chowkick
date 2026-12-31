@@ -138,7 +138,9 @@ void Trigger::processBlock (chowdsp::AudioBlock<Vec>& block, const int numSample
                     return tuning.frequencyForMidiNote (message.getNoteNumber());
             }();
 
-            curFreqHz = insert (curFreqHz, (float) tunedFrequency, voiceIdx);
+            // An extreme tuning can have keys whose frequency is 0 or infinite: they keep the voice's last one
+            if (const auto newFreqHz = (float) tunedFrequency; newFreqHz > 0.0f && std::isfinite (newFreqHz))
+                curFreqHz = insert (curFreqHz, newFreqHz, voiceIdx);
             leftoverSamples[voiceIdx] = pulseSamples - samplesToFill;
         }
     }
@@ -185,6 +187,14 @@ void Trigger::setTuningFromScaleAndMappingData()
         if (mappingName.isNotEmpty())
         {
             auto parseMapping = Tunings::parseKBMData (mappingData);
+
+            // The library would count up to such numbers
+            auto numbers = parseMapping.keys;
+            numbers.insert (numbers.end(), { parseMapping.count, parseMapping.middleNote, parseMapping.tuningConstantNote, parseMapping.octaveDegrees });
+            for (auto number : numbers)
+                if (number < -1 || number > 10000)
+                    throw Tunings::TuningError ("The keyboard mapping has a number above 10000.");
+
             mapping = parseMapping;
         }
     }

@@ -76,7 +76,8 @@ void ResonantFilter::reset (double sampleRate)
 
 Vec ResonantFilter::getFrequencyHz() const noexcept
 {
-    return (Vec) freqMult * (linkParam->get() ? trigger.getFrequencyHz() : (Vec) freqParam->getCurrentValue());
+    // From half the sample rate on the filter would be unstable
+    return xsimd::min ((Vec) freqMult * (linkParam->get() ? trigger.getFrequencyHz() : (Vec) freqParam->getCurrentValue()), (Vec) (0.49f * fs));
 }
 
 float ResonantFilter::getGVal() const noexcept
