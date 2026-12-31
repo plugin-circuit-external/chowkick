@@ -25,7 +25,7 @@
 #include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_AtomicHelpers.h"
 #include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_DoubleBuffer.h"
 #include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_TupleHelpers.h"
-#include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_StringHelpers.h"
+#include <chowdsp_core/DataStructures/chowdsp_StringHelpers.h> // the changed copy, see CMakeLists.txt
 #include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_Iterators.h"
 #include "../../../modules/chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_OptionalPointer.h"
 

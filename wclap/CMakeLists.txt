@@ -62,6 +62,23 @@ patched(tuning-library/include/TuningsImpl.h tuning-library/TuningsImpl.h
     "// Thank you to: https://gist.github.com/josephwb/df09e3a71679461fc104\ninline std::istream &getlineEndingIndependent(std::istream &is, std::string &t)\n{" "#if 0\n{"
     "inline double locale_atof(" "#endif\ninline double locale_atof(")
 
+# Reading the numbers of a version is from an answer on Stack Overflow in the original: shim/version_number.h does it here
+set(NUMBERS chowdsp_utils/modules/plugin/chowdsp_version)
+patched(${NUMBERS}/chowdsp_version.h chowdsp_version/chowdsp_version.h "Version/chowdsp_VersionDetail.h" "version_number.h")
+patched(${NUMBERS}/chowdsp_version.cpp chowdsp_version/chowdsp_version.cpp)
+patched(${NUMBERS}/Version/chowdsp_Version.h chowdsp_version/Version/chowdsp_Version.h "version_detail::stoi" "version_detail::firstNumberIn")
+patched(${NUMBERS}/Version/chowdsp_Version.cpp chowdsp_version/Version/chowdsp_Version.cpp)
+patched(${NUMBERS}/Version/chowdsp_VersionComparisons.h chowdsp_version/Version/chowdsp_VersionComparisons.h)
+
+# So is joining strings when compiling. Nothing uses it: it isn't in the copy
+set(STRINGS chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_StringHelpers.h)
+file(READ "${ROOT}/modules/${STRINGS}" text)
+string(FIND "${text}" "#if (defined(__cplusplus)" begin)
+string(FIND "${text}" "} // namespace chowdsp" end REVERSE)
+math(EXPR length "${end} - ${begin}")
+string(SUBSTRING "${text}" ${begin} ${length} joining)
+patched(${STRINGS} chowdsp_core/DataStructures/chowdsp_StringHelpers.h "${joining}" "")
+
 file(GLOB PRESETS "${ROOT}/res/presets/*.chowpreset")
 set(RESOURCES ${PRESETS})
 set(MODULES dsp/chowdsp_filters dsp/chowdsp_math dsp/chowdsp_dsp_data_structures plugin/chowdsp_parameters
@@ -91,11 +108,12 @@ if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
 endif()
 circuit_forge_binary_data(BINARY_DATA BinaryData ${RESOURCES})
 list(TRANSFORM MODULES REPLACE "(.+)/(.+)" "${CHOWDSP}/\\1/\\2/\\2.cpp")
+list(TRANSFORM MODULES REPLACE ".+/chowdsp_version/" "${PATCHED}/chowdsp_version/")
 list(TRANSFORM AVAILABLE REPLACE "(.+)" "JUCE_MODULE_AVAILABLE_chowdsp_\\1=1")
 
 file(GLOB DSP "${SRC}/dsp/*.cpp")
 add_library(chowkick_processor OBJECT "${SRC}/ChowKick.cpp" "${SRC}/presets/PresetManager.cpp" ${DSP} ${MODULES} ${BINARY_DATA})
-target_include_directories(chowkick_processor PUBLIC "${CMAKE_BINARY_DIR}/sse" "${CMAKE_CURRENT_LIST_DIR}/shim"
+target_include_directories(chowkick_processor PUBLIC "${CMAKE_BINARY_DIR}/sse" "${CMAKE_CURRENT_LIST_DIR}/shim" "${PATCHED}"
     "${CMAKE_CURRENT_LIST_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated" "${SRC}"
     "${CHOWDSP}/common" "${CHOWDSP}/dsp" "${CHOWDSP}/gui" "${CHOWDSP}/plugin"
     "${ROOT}/modules/chowdsp_wdf/include" "${PATCHED}/tuning-library")
