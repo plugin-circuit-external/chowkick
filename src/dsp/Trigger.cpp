@@ -138,8 +138,9 @@ void Trigger::processBlock (chowdsp::AudioBlock<Vec>& block, const int numSample
                     return tuning.frequencyForMidiNote (message.getNoteNumber());
             }();
 
-            // An extreme tuning can have keys whose frequency is 0 or infinite: they keep the voice's last one
-            if (const auto newFreqHz = (float) tunedFrequency; newFreqHz > 0.0f && std::isfinite (newFreqHz))
+            // An extreme tuning can have keys whose frequency is 0 or infinite: they keep the voice's last one. The filter
+            // multiplies it by 2 pi, which has to be finite, too
+            if (const auto newFreqHz = (float) tunedFrequency; newFreqHz > 0.0f && std::isfinite (newFreqHz * MathConstants<float>::twoPi))
                 curFreqHz = insert (curFreqHz, newFreqHz, voiceIdx);
             leftoverSamples[voiceIdx] = pulseSamples - samplesToFill;
         }

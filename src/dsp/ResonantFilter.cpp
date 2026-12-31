@@ -76,8 +76,7 @@ void ResonantFilter::reset (double sampleRate)
 
 Vec ResonantFilter::getFrequencyHz() const noexcept
 {
-    // From half the sample rate on the filter would be unstable
-    return xsimd::min ((Vec) freqMult * (linkParam->get() ? trigger.getFrequencyHz() : (Vec) freqParam->getCurrentValue()), (Vec) (0.49f * fs));
+    return (Vec) freqMult * (linkParam->get() ? trigger.getFrequencyHz() : (Vec) freqParam->getCurrentValue());
 }
 
 float ResonantFilter::getGVal() const noexcept
@@ -91,7 +90,8 @@ float ResonantFilter::getGVal() const noexcept
 void ResonantFilter::calcCoefs (Vec freq, float Q, float G)
 {
     const auto wc = freq * MathConstants<float>::twoPi / fs;
-    const auto wS = xsimd::sin (wc);
+    // Above half the sample rate the sine can be negative: the filter would feed itself until it overflows. The pitch is in wC
+    const auto wS = xsimd::abs (xsimd::sin (wc));
     const auto wC = xsimd::cos (wc);
     const auto alpha = wS / (2.0f * Q);
 

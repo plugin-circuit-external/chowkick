@@ -61,7 +61,8 @@ Not tested: the page in a native host, long sessions.
 - Keyboard mappings whose reference note isn't within the first repetition of the map, such as 7 keys from 60 on and 69 = 440 Hz, had
   wrong pitches or silenced the synth for good, as the 2021 version of tuning-library reads outside of the mapping. `CMakeLists.txt`
   changes this in its copy. Mappings with numbers above 10000 are refused.
-- A key without a positive, finite frequency keeps the last one of its voice, and the filter stays below half the sample rate.
+- A key without a positive, finite frequency keeps the last one of its voice. Keys above half the sample rate have the
+  original's pitch, but the filter's damping no longer turns negative there, which could silence the synth for good.
 - The menus of the bottom bar open above it, a page has no room below.
 - The editor is built with a newer foleys_gui_magic, in `foleys_gui_magic`. Its `CHANGES.md` says what was changed there.
 - `CMakeLists.txt` changes a few lines of chowdsp_utils in copies, for JUCE 8 and WebAssembly. xsimd uses its SSE4.1 code, with
